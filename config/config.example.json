@@ -76,12 +76,12 @@
     "enabled": false,
     "dir": "",
     "bws_bin": "bws",
-    "env_file": "config/argus.env",
+    "env_file": "config/gus.env",
     "project_id": ""
   },
   "browser": {
     "enabled": true,
-    "name": "argus",
+    "name": "gus",
     "cdp_port": 9322,
     "server_port": 9381,
     "headless": true,

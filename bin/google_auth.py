@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-One-time Google sign-in for Argus. Run it yourself in Terminal (it refuses to run without a TTY):
+One-time Google sign-in for Gus. Run it yourself in Terminal (it refuses to run without a TTY):
 
     python3 bin/google_auth.py                       # Gmail + Calendar + Drive, all READ-ONLY
     python3 bin/google_auth.py --services calendar   # only some services
@@ -50,7 +50,7 @@ def scopes_for(services):
 
 def load_client_file(path):
     """(client_id, client_secret) from a Google 'Desktop app' client JSON (the file you download from Cloud Console).
-    Only the client is read: any refresh token in a sibling file is never touched, so Argus gets its own grant."""
+    Only the client is read: any refresh token in a sibling file is never touched, so Gus gets its own grant."""
     try:
         data = json.load(open(os.path.expanduser(path)))
     except (OSError, ValueError) as exc:
@@ -91,7 +91,7 @@ def wait_for_code(state, port=0, timeout=300, open_url=None):
             result["code"] = (q.get("code") or [None])[0]
             result["error"] = (q.get("error") or [None])[0]
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.end_headers()
-            self.wfile.write(b"Argus is connected. You can close this tab.")
+            self.wfile.write(b"Gus is connected. You can close this tab.")
             done.set()
 
     srv = http.server.HTTPServer(("127.0.0.1", port), H)
@@ -161,12 +161,12 @@ def save_secrets(values, project_id):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Connect Argus to your Google account (one time).")
+    ap = argparse.ArgumentParser(description="Connect Gus to your Google account (one time).")
     ap.add_argument("--client-file", help="Google OAuth client JSON to reuse (Desktop app type), e.g. from another tool")
     ap.add_argument("--services", default="gmail,calendar,drive", help="comma list of gmail,calendar,drive")
     a = ap.parse_args(argv)
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        sys.exit("This needs an interactive Terminal (it asks for a secret). Argus can't run it for you.")
+        sys.exit("This needs an interactive Terminal (it asks for a secret). Gus can't run it for you.")
     services = [s.strip() for s in a.services.split(",") if s.strip()]
     if not services or any(s not in SCOPE_URLS for s in services):
         sys.exit("--services must be a comma list of: " + ", ".join(SCOPE_URLS))
@@ -195,12 +195,12 @@ def main(argv=None):
     code, redirect_uri = wait_for_code(state, open_url=opener)
     tok = exchange_code(client_id, client_secret, code, redirect_uri, verifier)
     if not tok.get("refresh_token"):
-        sys.exit("Google didn't return a refresh token. Remove Argus at myaccount.google.com/permissions and re-run.")
+        sys.exit("Google didn't return a refresh token. Remove Gus at myaccount.google.com/permissions and re-run.")
     project = pick_project()
     save_secrets({"GOOGLE_CLIENT_ID": client_id, "GOOGLE_CLIENT_SECRET": client_secret,
                   "GOOGLE_REFRESH_TOKEN": tok["refresh_token"], "GOOGLE_SCOPES": " ".join(scopes)}, project)
     print("Saved to Bitwarden. Connected scopes:\n  " + "\n  ".join(scopes))
-    print("Argus can use Google on its next message (no restart needed).")
+    print("Gus can use Google on its next message (no restart needed).")
 
 
 if __name__ == "__main__":

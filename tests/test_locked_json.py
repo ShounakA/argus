@@ -8,7 +8,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "bin"))
-import argus_common as common  # noqa: E402
+import gus_common as common  # noqa: E402
 
 n = 0
 
@@ -51,7 +51,7 @@ check(json.load(open(path)) == [1, 3], "second change saved")
 # many processes appending at once: every item must survive
 WORKER = r"""
 import sys
-sys.path.insert(0, sys.argv[1]); import argus_common as c
+sys.path.insert(0, sys.argv[1]); import gus_common as c
 root, path, who, k = sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
 for i in range(k):
     with c.locked_json(root, path, []) as items:
@@ -69,7 +69,7 @@ check(len(got) == 150 and len(set(got)) == 150, f"6 processes x 25 appends all k
 # the vault index: concurrent add + toggle must not lose handles
 VW = r"""
 import sys
-sys.path.insert(0, sys.argv[1]); import argus_vault as v
+sys.path.insert(0, sys.argv[1]); import gus_vault as v
 tmp, who, k = sys.argv[2], sys.argv[3], int(sys.argv[4])
 v.ROOT = tmp; v.VAULT_DIR = tmp + "/vault"; v.INDEX_PATH = tmp + "/vault/index.json"
 for i in range(k):
@@ -84,7 +84,7 @@ idx = json.load(open(os.path.join(vtmp, "vault", "index.json")))
 check(len(idx) == 75, f"5 processes x 15 vault logins all kept ({len(idx)}/75)")
 check(oct(os.stat(os.path.join(vtmp, "vault", "index.json")).st_mode & 0o777) == "0o600", "index file stays mode 600")
 
-import argus_vault as v  # noqa: E402
+import gus_vault as v  # noqa: E402
 v.ROOT, v.VAULT_DIR, v.INDEX_PATH = vtmp, os.path.join(vtmp, "vault"), os.path.join(vtmp, "vault", "index.json")
 h = next(iter(idx))
 v.set_agent_use(h, False)

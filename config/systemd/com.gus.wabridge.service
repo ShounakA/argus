@@ -1,5 +1,5 @@
 [Unit]
-Description=Argus WhatsApp bridge
+Description=Gus WhatsApp bridge
 After=network-online.target
 Wants=network-online.target
 

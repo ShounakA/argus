@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search over everything Argus has set aside: archived conversation, work items (open and finished), and notes.
+"""Search over everything Gus has set aside: archived conversation, work items (open and finished), and notes.
 
 The index is SQLite FTS5 (standard library) in data/memory.db. It is derived data, safe to delete: it is rebuilt from the
 sources, which stay the record. `search` first brings it up to date (new archive lines, the work items, the notes), so

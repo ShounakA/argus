@@ -25,7 +25,7 @@ def check(cond, what, got=""):
     n += 1
 
 
-p = Paths(tempfile.mkdtemp(prefix="argus-test-"))
+p = Paths(tempfile.mkdtemp(prefix="gus-test-"))
 os.makedirs(p.data)
 mem = Memory(p)
 sess = SessionStore(p, log=lambda m: None)

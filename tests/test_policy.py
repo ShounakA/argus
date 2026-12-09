@@ -63,7 +63,7 @@ for bad in ("/etc/passwd", "../outside", os.path.expanduser("~/.ssh/id_rsa")):
 link = abs_("data/scratch_link_test")
 try:
     os.makedirs(abs_("data"), exist_ok=True)
-    os.symlink(abs_("config/argus.env"), link)
+    os.symlink(abs_("config/gus.env"), link)
     try:
         policy.check_read("data/scratch_link_test", ctx)
         check(False, "a symlink to a secret is refused")
@@ -140,7 +140,7 @@ if os.path.isdir(abs_(".git")) and os.path.exists("/usr/bin/sandbox-exec"):
 import tempfile  # noqa: E402
 tmp = os.path.realpath(tempfile.mkdtemp())
 tctx = Ctx({}, paths=Paths(tmp))
-for rel in ("data/tasks.json", "bin/x.py", ".git/config", "config/argus.env"):
+for rel in ("data/tasks.json", "bin/x.py", ".git/config", "config/gus.env"):
     try:
         policy.check_write(rel, tctx)
         check(False, f"temp-root check_write refuses {rel}")

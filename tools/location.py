@@ -2,7 +2,7 @@
 import json
 import urllib.request
 
-import argus_common as common
+import gus_common as common
 from tool_api import ToolError, now, schema
 
 

@@ -31,7 +31,7 @@ def refuses(fn, what):
         check(False, what + " (no error)")
 
 
-p = Paths(tempfile.mkdtemp(prefix="argus-test-"))
+p = Paths(tempfile.mkdtemp(prefix="gus-test-"))
 os.makedirs(p.data)
 ctx = Ctx({}, "test:facts", paths=p)
 st = FactStore(p)

@@ -23,7 +23,7 @@ def models(cfg):
 def _key():
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if not key:
-        raise LLMError("OPENROUTER_API_KEY is not set (put it in config/argus.env)")
+        raise LLMError("OPENROUTER_API_KEY is not set (put it in config/gus.env)")
     return key
 
 
@@ -49,7 +49,7 @@ def chat(cfg, model, messages, tools=None, plugins=None, json_mode=False, max_to
         body["response_format"] = {"type": "json_object"}
     url = cfg.get("base_url", "https://openrouter.ai/api/v1").rstrip("/") + "/chat/completions"
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST", headers={
-        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-Title": "Argus"})
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-Title": "Gus"})
     last = None
     for attempt in range(4):
         try:
@@ -77,7 +77,7 @@ def decide(cfg, model, state, questions, timeout=15, last_usage=None):
     key = _key()
     url = cfg.get("decisions_url", "https://openrouter.ai/api/alpha/decisions")
     req = urllib.request.Request(url, method="POST", headers={
-        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-Title": "Argus"},
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-Title": "Gus"},
         data=json.dumps({"model": model, "state": state, "questions": questions}).encode())
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:

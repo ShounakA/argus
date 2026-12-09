@@ -10,7 +10,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "bin"))
-import argus_common as common  # noqa: E402
+import gus_common as common  # noqa: E402
 import connectors  # noqa: E402
 import proposals  # noqa: E402
 import toolkit  # noqa: E402
@@ -33,7 +33,7 @@ def call(name, args):
 
 
 # --- isolation: one Paths over a temp dir; nothing global is patched ---------------------
-SANDBOX = tempfile.mkdtemp(prefix="argus-test-")
+SANDBOX = tempfile.mkdtemp(prefix="gus-test-")
 PATHS = Paths(SANDBOX)
 os.makedirs(PATHS.data)
 shutil.copytree(toolkit.registry().paths.skills, PATHS.skills)  # the shipped skills, copied
@@ -144,11 +144,11 @@ for label, b in bads:
 ct = connectors.tools_from_spec(spec)
 check(sorted(ct) == ["todoist_add_task", "todoist_close_task", "todoist_list_tasks"], "connector tool names")
 check(ct["todoist_close_task"][1].startswith("(changes data") and not ct["todoist_list_tasks"][1].startswith("(changes"), "mutating endpoints flagged")
-import argus_vault  # noqa: E402
+import gus_vault  # noqa: E402
 seen = {}
 def fake(handle, url, method="GET", headers=(), data=None, auth="basic"):
     seen.update(handle=handle, url=url, method=method, headers=list(headers), data=data, auth=auth); return 200, "{\"ok\":1}"
-argus_vault.request = fake
+gus_vault.request = fake
 fn = ct["todoist_close_task"][0]
 fn({"id": "a/b c"}, ctx)
 check(seen["url"] == "https://api.todoist.com/rest/v2/tasks/a%2Fb%20c/close" and seen["method"] == "POST", "path param is url-quoted")

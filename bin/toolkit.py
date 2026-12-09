@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tool_api  # noqa: E402
-from argus_common import clip  # noqa: E402
+from gus_common import clip  # noqa: E402
 from tool_api import Ctx, ToolError  # noqa: E402
 
 NAME_RE = re.compile(r"\A[a-z0-9][a-z0-9_-]{1,40}\Z")
@@ -60,7 +60,7 @@ class ToolRegistry:
                     continue
                 path = os.path.join(tools_dir, fn)
                 try:
-                    spec = importlib.util.spec_from_file_location(f"argus_tools_{fn[:-3]}", path)
+                    spec = importlib.util.spec_from_file_location(f"gus_tools_{fn[:-3]}", path)
                     mod = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(mod)
                     if not isinstance(getattr(mod, "TOOLS", None), dict):

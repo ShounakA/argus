@@ -83,8 +83,8 @@ except ToolError:
 socket.getaddrinfo, socket.create_connection = real_gai, real_cc
 
 # the vault errors are tool errors now
-import argus_vault, vault_gate, llm  # noqa: E402
-check(issubclass(argus_vault.VaultError, ToolError) and issubclass(vault_gate.GateError, ToolError), "vault/gate errors are ToolErrors")
+import gus_vault, vault_gate, llm  # noqa: E402
+check(issubclass(gus_vault.VaultError, ToolError) and issubclass(vault_gate.GateError, ToolError), "vault/gate errors are ToolErrors")
 check(hasattr(llm, "LLMError") and not hasattr(llm, "HarnessError"), "HarnessError renamed LLMError")
 
 print(f"ALL OK ({n} checks)")

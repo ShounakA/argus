@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """
-Argus login vault — a small, model-blind store for logins.
+Gus login vault — a small, model-blind store for logins.
 
-- Passwords live in the macOS Keychain (service "argus-vault"), or on Linux/WSL in libsecret or a mode-600 file
+- Passwords live in the macOS Keychain (service "gus-vault"), or on Linux/WSL in libsecret or a mode-600 file
   (see "secret storage" below). Only non-secret metadata
   (label, site, identifier, opaque handle) is kept on disk, in data/vault/index.json.
-- ADD / REMOVE need a real terminal (masked prompt). A headless session (like Argus's own Bash tool, texted over WhatsApp) cannot add or
+- ADD / REMOVE need a real terminal (masked prompt). A headless session (like Gus's own Bash tool, texted over WhatsApp) cannot add or
   delete logins, so a password never has to travel through a chat message.
-- Argus can only USE an item you explicitly marked agent-usable at add time, and only
+- Gus can only USE an item you explicitly marked agent-usable at add time, and only
   through `request`: an HTTP call that the vault builds itself, restricted to the item's
   own site, no redirects, with the secret passed to curl on stdin (never in argv or the
-  environment). Argus never composes a command around the secret. The secret is not printed.
+  environment). Gus never composes a command around the secret. The secret is not printed.
 
 Usage:
-    argus_vault.py add                          # interactive, TTY only
-    argus_vault.py list                         # metadata only
-    argus_vault.py request <handle> <url> [-X METHOD] [-H "Name: value"]... [-d DATA]
+    gus_vault.py add                          # interactive, TTY only
+    gus_vault.py list                         # metadata only
+    gus_vault.py request <handle> <url> [-X METHOD] [-H "Name: value"]... [-d DATA]
                            [--auth basic|bearer|header:NAME]     # agent-usable items only
-    argus_vault.py use <handle> -- cmd ...      # TTY only: run cmd with ARGUS_VAULT_IDENTIFIER/PASSWORD
-    argus_vault.py agent <handle> on|off        # TTY only: allow/deny Argus using this item
-    argus_vault.py remove <handle>              # TTY only
+    gus_vault.py use <handle> -- cmd ...      # TTY only: run cmd with GUS_VAULT_IDENTIFIER/PASSWORD
+    gus_vault.py agent <handle> on|off        # TTY only: allow/deny Gus using this item
+    gus_vault.py remove <handle>              # TTY only
 """
 import base64
 import contextlib
@@ -33,14 +33,15 @@ import uuid
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
-import argus_common as common
+import gus_common as common
 import vault_gate
 from tool_api import ToolError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAULT_DIR = os.path.join(ROOT, "data", "vault")
 INDEX_PATH = os.path.join(VAULT_DIR, "index.json")
-SERVICE = os.environ.get("ARGUS_VAULT_SERVICE", "argus-vault")
+SERVICE = os.environ.get("GUS_VAULT_SERVICE", "gus-vault")
+LEGACY_SERVICE = "argus-vault"   # logins saved before the project was renamed; read-only fallback (macOS Keychain)
 SECURITY = "/usr/bin/security"
 
 
@@ -69,7 +70,7 @@ def _save_index(index):
 @contextlib.contextmanager
 def _locked_index():
     """Read-modify-write of the index under the same cross-process lock as the other state files. Without it, two
-    edits at once (Argus saving a login while the owner toggles agent_use in Terminal) could lose one. Saved only on
+    edits at once (Gus saving a login while the owner toggles agent_use in Terminal) could lose one. Saved only on
     a clean exit, so a refused change writes nothing. Not re-entrant: keep slow work out where you can."""
     with common.file_lock(ROOT):
         index = _load_index()
@@ -92,19 +93,19 @@ def normalize_origin(site):
 
 
 # --- secret storage (OS-specific) --------------------------------------------
-# Three backends, picked by ARGUS_VAULT_BACKEND or by platform:
+# Three backends, picked by GUS_VAULT_BACKEND or by platform:
 #   keychain     macOS Keychain (default on macOS). The secret goes to `security -i` on stdin, never in argv.
 #   secret-tool  Linux libsecret / GNOME Keyring / KWallet. Needs `secret-tool` and an unlocked session keyring,
 #                which a headless server or WSL usually lacks, so it is opt-in.
 #   file         data/vault/secrets.json, mode 600 (default on Linux). Not encrypted: it is as safe as
-#                config/argus.env, which sits beside it, and the model cannot read either (policy.SECRET_PATHS).
+#                config/gus.env, which sits beside it, and the model cannot read either (policy.SECRET_PATHS).
 # Secrets are base64-encoded so they are shell-safe. The model never sees any of them.
 
 SECRETS_PATH = os.path.join(VAULT_DIR, "secrets.json")
 
 
 def backend():
-    name = os.environ.get("ARGUS_VAULT_BACKEND", "").strip().lower()
+    name = os.environ.get("GUS_VAULT_BACKEND", "").strip().lower()
     if name in ("keychain", "secret-tool", "file"):
         return name
     return "keychain" if sys.platform == "darwin" else "file"
@@ -135,6 +136,9 @@ def _kc_get(handle):
     if be == "keychain":
         p = subprocess.run([SECURITY, "find-generic-password", "-s", SERVICE, "-a", handle, "-w"],
                            capture_output=True, text=True)
+        if p.returncode != 0:
+            p = subprocess.run([SECURITY, "find-generic-password", "-s", LEGACY_SERVICE, "-a", handle, "-w"],
+                               capture_output=True, text=True)
         out, ok = p.stdout.strip(), p.returncode == 0
     elif be == "secret-tool":
         p = subprocess.run(["secret-tool", "lookup", "service", SERVICE, "account", handle],
@@ -148,7 +152,7 @@ def _kc_get(handle):
     try:
         return base64.b64decode(out).decode()
     except Exception:
-        raise VaultError("stored item is not an Argus vault entry")
+        raise VaultError("stored item is not a Gus vault entry")
 
 
 def _kc_delete(handle):
@@ -186,7 +190,7 @@ def _save_secrets(data):
 
 def keychain_put(name, secret):
     """Store a secret under a name of our own choosing (letters, digits, '-' and '_'), outside the login index.
-    For tokens that Argus itself obtains and refreshes (see mcp_oauth.py)."""
+    For tokens that Gus itself obtains and refreshes (see mcp_oauth.py)."""
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", name):
         raise VaultError("bad keychain name")
     _kc_put(name, secret)
@@ -222,7 +226,7 @@ def add_item(label, site, identifier, password, agent_use=False):
 
 
 def add_gate_item(label, site, kind, secret_ids, service):
-    """Register a login whose secrets live in Bitwarden (created via vault-gate). Usable by Argus
+    """Register a login whose secrets live in Bitwarden (created via vault-gate). Usable by Gus
     immediately; requests fail with a clear message until the form has been submitted."""
     origin = normalize_origin(site)
     handle = "b_" + uuid.uuid4().hex[:8]
@@ -264,7 +268,7 @@ def remove_item(handle):
         if handle not in index:
             raise VaultError(f"unknown handle {handle!r}")
         if index[handle].get("source") != "bws":
-            _kc_delete(handle)  # Bitwarden-backed secrets stay in Bitwarden; only Argus's pointer is removed
+            _kc_delete(handle)  # Bitwarden-backed secrets stay in Bitwarden; only Gus's pointer is removed
         del index[handle]
 
 
@@ -279,14 +283,14 @@ def run_with_secret(handle, argv):
     """HUMAN use (terminal only): run argv with the login in its environment."""
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         raise VaultError("`use` runs arbitrary commands with the secret, so it needs an interactive "
-                         "terminal. Argus uses logins through `request` instead.")
+                         "terminal. Gus uses logins through `request` instead.")
     meta = get_item(handle)
     if not argv:
         raise VaultError("no command given: use `use <handle> -- command ...`")
     env = os.environ.copy()
     identifier, secret = get_credentials(handle)
-    env["ARGUS_VAULT_IDENTIFIER"] = identifier
-    env["ARGUS_VAULT_PASSWORD"] = secret
+    env["GUS_VAULT_IDENTIFIER"] = identifier
+    env["GUS_VAULT_PASSWORD"] = secret
     return subprocess.run(argv, env=env).returncode
 
 
@@ -310,7 +314,7 @@ def check_url_for_item(meta, url):
     """The request may only go to the login's own origin: same scheme, host and port."""
     origin = meta.get("origin")
     if not origin:
-        raise VaultError("this login has no site saved, so Argus can't use it for requests")
+        raise VaultError("this login has no site saved, so Gus can't use it for requests")
     u, o = urlsplit(url), urlsplit(origin)
     if u.username or u.password:
         raise VaultError("URLs with embedded credentials are not allowed")
@@ -384,8 +388,8 @@ def request_ex(handle, url, method="GET", headers=(), data=None, auth="basic", c
             raise VaultError(f"bad header name {name!r}")
     meta = get_item(handle)
     if not meta.get("agent_use"):
-        raise VaultError(f"{handle} is not enabled for Argus. The owner can run (in Terminal): "
-                         f"argus_vault.py agent {handle} on")
+        raise VaultError(f"{handle} is not enabled for Gus. The owner can run (in Terminal): "
+                         f"gus_vault.py agent {handle} on")
     check_url_for_item(meta, url)  # fail before touching the Keychain
     identifier, secret = get_credentials(handle)
     config = build_request_config(meta, identifier, secret, url, method, headers, data, auth)
@@ -445,7 +449,7 @@ def main(argv):
             password = getpass.getpass("Password (hidden): ")
             if password != getpass.getpass("Again: "):
                 raise VaultError("passwords did not match; nothing saved")
-            agent_use = input("Let Argus use this login when you ask it to? [y/N]: ").strip().lower() == "y"
+            agent_use = input("Let Gus use this login when you ask it to? [y/N]: ").strip().lower() == "y"
             handle = add_item(label, site, identifier, password, agent_use)
             print(f"saved as {handle} (agent use: {'on' if agent_use else 'off'})")
         elif cmd == "list":
@@ -494,7 +498,7 @@ def main(argv):
         else:
             raise VaultError(f"unknown command {cmd!r}")
     except VaultError as exc:
-        print(f"argus_vault: {exc}", file=sys.stderr)
+        print(f"gus_vault: {exc}", file=sys.stderr)
         return 1
     return 0
 

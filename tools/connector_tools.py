@@ -28,7 +28,7 @@ def connector_propose(args, ctx):
     tools = ", ".join(connectors.tool_name(spec, e) for e in spec["endpoints"])
     return (f"Queued connector '{name}' ({tools}). Tell him in one line, and that he can reply "
             f"`show connector {name}` to review or `approve connector {name}` to install it. "
-            "It does nothing until he approves, and its login must be enabled for Argus (agent use).")
+            "It does nothing until he approves, and its login must be enabled for Gus (agent use).")
 
 
 TOOLS = {

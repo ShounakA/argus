@@ -1,7 +1,7 @@
 """note_append / note_read — durable preferences and context."""
 import os
 
-import argus_common as common
+import gus_common as common
 from tool_api import S, now, schema, text
 
 

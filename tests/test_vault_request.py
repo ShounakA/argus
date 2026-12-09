@@ -1,4 +1,4 @@
-"""argus_vault.request returns (status, body) without touching stdout; run_request prints the same text as before.
+"""gus_vault.request returns (status, body) without touching stdout; run_request prints the same text as before.
 No network and no Keychain: curl and the credential lookups are stubbed. Run: python3 -I tests/test_vault_request.py"""
 import contextlib
 import io
@@ -8,7 +8,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "bin"))
-import argus_vault as v  # noqa: E402
+import gus_vault as v  # noqa: E402
 
 n = 0
 

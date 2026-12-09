@@ -42,7 +42,7 @@ write([{"id": "s1", "when": past, "prompt": "one-off", "chat": "whatsapp"},
         "next_when": past}])
 d.run_schedule()
 s = {i["id"]: i for i in read()}
-assert s["s1"]["status"] == "done" and sent == ["🔷 Argus: reply for schedule:s1"], (s["s1"], sent)  # fired + saved
+assert s["s1"]["status"] == "done" and sent == ["🔷 Gus: reply for schedule:s1"], (s["s1"], sent)  # fired + saved
 assert all(t.startswith(("☤", "🔷")) for t in sent)  # the prefix poll_whatsapp skips: no echo re-entering as input
 assert s["s2"].get("next_when") and "status" not in s["s2"], s["s2"]                              # next_when persisted
 assert fired == ["schedule:s1"], fired                                                           # paused s3 untouched

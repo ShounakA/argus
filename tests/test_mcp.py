@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "bin"))
-import argus_vault  # noqa: E402
+import gus_vault  # noqa: E402
 import mcp_client  # noqa: E402
 import toolkit  # noqa: E402
 from tool_api import Ctx, Paths  # noqa: E402
@@ -38,7 +38,7 @@ def wait_for(cond, secs=8.0):
 
 def project(servers=None, **section):
     """A fresh temp project whose config.json has an mcp section; returns (paths, registry, logs, rewrite)."""
-    root = tempfile.mkdtemp(prefix="argus-mcp-")
+    root = tempfile.mkdtemp(prefix="gus-mcp-")
     paths = Paths(root)
     os.makedirs(os.path.dirname(paths.config))
     logs = []
@@ -123,8 +123,8 @@ check(sorted(t for t in reg.load_tools("harness", log=logs.append) if t.startswi
 mcp_client.manager(paths).close()
 
 # --- secrets from the vault go to the child only -------------------------------------------------------------------
-argus_vault.get_item = lambda h: {"agent_use": h != "off_handle", "origin": "https://x.test"}
-argus_vault.get_credentials = lambda h: ("ident", "tok-123456789")
+gus_vault.get_item = lambda h: {"agent_use": h != "off_handle", "origin": "https://x.test"}
+gus_vault.get_credentials = lambda h: ("ident", "tok-123456789")
 paths, reg, logs, rewrite = project({"sec": stdio("--secret-in-stderr", "MYTOKEN", secret_env={"MYTOKEN": "good_handle"}),
                                      "locked": stdio(secret_env={"MYTOKEN": "off_handle"})})
 tools = reg.load_tools("harness", log=logs.append)
@@ -134,7 +134,7 @@ check("tok-123456789" not in " ".join(logs) and "tok-123456789" not in json.dump
 t = mcp_client.manager(paths).servers["sec"].transport
 check(wait_for(lambda: any("token is" in x for x in t.stderr_tail)) and not any("tok-123456789" in x for x in t.stderr_tail),
       "a secret a server prints to stderr is scrubbed")
-check(not [x for x in tools if x.startswith("mcp_locked_")], "a login that is not enabled for Argus means no tools")
+check(not [x for x in tools if x.startswith("mcp_locked_")], "a login that is not enabled for Gus means no tools")
 st = {r["server"]: r for r in mcp_client.status(paths)}
 check(st["locked"]["state"] == "failed" and "not enabled" in st["locked"]["error"], f"and status says why: {st['locked']}")
 mcp_client.manager(paths).close()
@@ -219,7 +219,7 @@ def fake_request_ex(handle, url, method, headers, data, auth, capture=()):
     return 200, json.dumps({"jsonrpc": "2.0", "id": msg["id"], "error": {"code": -32601, "message": "no"}}), {"mcp-session-id": ""}
 
 
-argus_vault.request_ex = fake_request_ex
+gus_vault.request_ex = fake_request_ex
 paths, reg, logs, rewrite = project({"web": {"url": "https://mcp.test/mcp", "vault_handle": "h1", "auth": "bearer"}})
 tools = reg.load_tools("harness", log=logs.append)
 check(list(t for t in tools if t.startswith("mcp_web_")) == ["mcp_web_lookup"], "an HTTP server's tools load")

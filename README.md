@@ -1,4 +1,4 @@
-# Argus — Always-On Personal Assistant
+# Gus — Always-On Personal Assistant
 
 A standalone assistant you talk to over WhatsApp and/or iMessage. Every text from you becomes one turn: a model
 reads it, uses tools (web search and fetch, a sandboxed shell, files, work items and reminders, Gmail/Calendar/Drive, a
@@ -22,15 +22,15 @@ mode under your subscription (`claude -p`), still works; set `"harness"` to anyt
   serves `POST /send` and `/react` on `127.0.0.1:7890`.
 - `bin/harness.py`: the agent loop (a `Harness` object). A small **triage** model (System 1) sorts each text into *ack* (say nothing),
   *fast* (cheap model, a short tool list, and it can hand over to main) or *main* (the capable model, System 2); the chosen model then calls tools until it answers.
-- `bin/work_store.py`, `bin/usage.py`: work items (what Argus is doing for you, with context and a log) and the
+- `bin/work_store.py`, `bin/usage.py`: work items (what Gus is doing for you, with context and a log) and the
   cost record of every model call. See [work-items](docs/work-items.md).
 - `tools/*.py`: the tools, as plugins. `skills/`, `connectors/`: instructions and API descriptions it can load.
-- `CLAUDE.md`: Argus's persona and standing instructions, loaded into every turn.
+- `CLAUDE.md`: Gus's persona and standing instructions, loaded into every turn.
 - `config/config.json`: settings and the **owner allowlist** (only your numbers get a reply). See the
   [configuration reference](docs/config-reference.md).
 
-Three background services (launchd on macOS, systemd on Linux/WSL2) keep it running: `com.argus.daemon`, `com.argus.wabridge` and
-`com.argus.a2a` (the agent-to-agent listener).
+Three background services (launchd on macOS, systemd on Linux/WSL2) keep it running: `com.gus.daemon`, `com.gus.wabridge` and
+`com.gus.a2a` (the agent-to-agent listener).
 
 ## Setup
 
@@ -40,15 +40,15 @@ agent: ordered steps, a check after each, and the few things only you can do (an
 Runs on macOS, Linux, and Windows through WSL2 (iMessage is macOS-only; WhatsApp works everywhere). You need Python 3.9+, Node.js 20+, an [OpenRouter](https://openrouter.ai/keys) API key and, for iMessage, the
 `imsg` CLI. The by-hand version:
 
-1. **Install.** `./install.sh` checks prerequisites, creates `config/config.json` and `config/argus.env` from the
+1. **Install.** `./install.sh` checks prerequisites, creates `config/config.json` and `config/gus.env` from the
    templates, installs the bridge's npm dependencies and the `.venv` (browser tools), writes the background-service definitions (launchd on macOS, systemd on Linux/WSL2) and
    starts the WhatsApp bridge. It never asks a question and is safe to re-run. `./install.sh --check` only checks.
-2. **Keys.** Put `OPENROUTER_API_KEY=...` in `config/argus.env` (gitignored, mode 600). Only if you use `claude -p`:
+2. **Keys.** Put `OPENROUTER_API_KEY=...` in `config/gus.env` (gitignored, mode 600). Only if you use `claude -p`:
    also `CLAUDE_CODE_OAUTH_TOKEN=...` (made with `claude setup-token`).
 3. **Link WhatsApp** (first run only). Scan the QR code in `logs/wabridge.out.log` (or `data/wa_qr.png`) from WhatsApp
    on your phone (Settings → Linked Devices → Link a Device). The log then shows `ownJid = … ownLid = …`.
 4. **Owner.** Put those two ids in `owner.whatsapp_jids` (and/or your number in `owner.imessage_handles`) in
-   `config/config.json`; see the [reference](docs/config-reference.md#owner-who-argus-answers). Only messages from
+   `config/config.json`; see the [reference](docs/config-reference.md#owner-who-gus-answers). Only messages from
    these get a reply.
 5. **Start.** Run `./install.sh` again; it now loads the daemon and the A2A listener too.
 6. **Text it.** Message yourself on WhatsApp (or text the Mac's iMessage) from your phone.
@@ -56,15 +56,15 @@ Runs on macOS, Linux, and Windows through WSL2 (iMessage is macOS-only; WhatsApp
 ## Day to day
 
 ```
-launchctl list | grep argus                                   # the three services and their PIDs
+launchctl list | grep gus                                   # the three services and their PIDs
 tail -f logs/daemon.log                                       # what it is doing (also logs/*.out.log, *.err.log)
-launchctl kickstart -k gui/$(id -u)/com.argus.daemon     # restart after changing Python code or argus.env
-launchctl kickstart -k gui/$(id -u)/com.argus.a2a        # same for the A2A listener
+launchctl kickstart -k gui/$(id -u)/com.gus.daemon     # restart after changing Python code or gus.env
+launchctl kickstart -k gui/$(id -u)/com.gus.a2a        # same for the A2A listener
 ```
 
 Config changes need no restart. Each run logs `route=… model=… cached=… cost=…`. Your conversation (one, across WhatsApp and iMessage) lives in
 `data/sessions/owner.json`; work items in `data/work.json` (see [work-items](docs/work-items.md)) and their triggers in `data/schedule.json`. The easiest way to change them
-is to ask Argus (or use its tools); the daemon is running, so hand edits can race with it.
+is to ask Gus (or use its tools); the daemon is running, so hand edits can race with it.
 
 ## Security model
 
@@ -74,7 +74,7 @@ is to ask Argus (or use its tools); the daemon is running, so hand edits can rac
   directories), and never to the protected paths. The file tools enforce the same rules.
 - **What it can't touch** is one list, `bin/policy.py`: `bin/`, `tools/`, `skills/`, `connectors/`, `config/`,
   `tests/`, `whatsapp/`, `browser/`, `.venv/`, `.git/`, `CLAUDE.md`, the state files in `data/`, and the secrets
-  (`config/argus.env`, `whatsapp/auth/`, `data/vault/`, the browser profile). The same list is enforced by the file
+  (`config/gus.env`, `whatsapp/auth/`, `data/vault/`, the browser profile). The same list is enforced by the file
   tools, the sandbox and the `claude -p` rules, and `tests/test_policy.py` checks they agree. A prompt-injected
   message therefore can't rewrite the rules that restrain it.
 - **Secrets never reach the model.** Tools that need a credential go through the vault, which adds it itself and only
@@ -89,7 +89,7 @@ is to ask Argus (or use its tools); the daemon is running, so hand edits can rac
 - **WhatsApp login** is in `whatsapp/auth/` (gitignored). Treat it like a password; deleting it forces re-linking.
 
 Soft spots to know about: `data/notes.md` and `logs/` are writable by the file tools (no code execution, but
-Argus reads the notes back with `note_read`, so a poisoned note could steer later turns); an empty `browser.allowed_domains` means the browser may open any public
+Gus reads the notes back with `note_read`, so a poisoned note could steer later turns); an empty `browser.allowed_domains` means the browser may open any public
 site; `gateway.sandbox.extra_read`/`extra_write` widen what the model can reach, so keep them empty unless you need them.
 
 ## What it costs
@@ -111,10 +111,10 @@ Each model call is recorded in `data/usage.jsonl` with the work item it belongs 
   server doesn't mark read-only come with "confirm first", and output is treated as untrusted. Only you can add one
   (the model can't write `config/`). `python3 bin/mcp_client.py check` tests them. See
   [config-reference.md](docs/config-reference.md#mcp-other-mcp-servers).
-- **Proposals.** Argus can *propose* skills and connectors but never installs them. You text `proposals`,
+- **Proposals.** Gus can *propose* skills and connectors but never installs them. You text `proposals`,
   `show skill <name>`, `approve skill <name>` or `reject skill <name>` (and the same for `connector`).
 - **Work items:** `work_add`, `work_update`, `work_note`, `work_get`, `work_list`. A job has a goal, the context it
-  came from, a status, an owner, and an append-only log. Open ones are shown to Argus in full on every turn and are never
+  came from, a status, an owner, and an append-only log. Open ones are shown to Gus in full on every turn and are never
   compressed while open.
 - **Memory:** `memory_search` finds older conversation (dropped to save space), finished work items and notes by keyword.
   How the context is kept inside its limits: [context design](docs/context-design.md).
@@ -124,21 +124,21 @@ Each model call is recorded in `data/usage.jsonl` with the work item it belongs 
 
 ## Logins and the browser
 
-Argus never handles a password. Saved logins live in the macOS Keychain (a mode-600 file on Linux/WSL2) or in Bitwarden; Argus gets an opaque handle.
+Gus never handles a password. Saved logins live in the macOS Keychain (a mode-600 file on Linux/WSL2) or in Bitwarden; Gus gets an opaque handle.
 
-- **From chat (optional, needs the separate `vault-gate` service):** ask Argus to save a login; it sends a one-time
+- **From chat (optional, needs the separate `vault-gate` service):** ask Gus to save a login; it sends a one-time
   link (valid 30 minutes) to a form on your phone that writes straight to Bitwarden. Nothing goes through chat.
   Without that service, add logins in Terminal (below).
 - **In Terminal (owner only):**
   ```
-  python3 bin/argus_vault.py list                  # metadata only, never secrets
-  python3 bin/argus_vault.py add                   # interactive; masked prompt
-  python3 bin/argus_vault.py agent <handle> on|off # whether Argus may use this login at all
-  python3 bin/argus_vault.py remove <handle>
+  python3 bin/gus_vault.py list                  # metadata only, never secrets
+  python3 bin/gus_vault.py add                   # interactive; masked prompt
+  python3 bin/gus_vault.py agent <handle> on|off # whether Gus may use this login at all
+  python3 bin/gus_vault.py remove <handle>
   ```
-  A login you add in Terminal is off-limits to Argus until you turn `agent` on. One saved from chat through the form
+  A login you add in Terminal is off-limits to Gus until you turn `agent` on. One saved from chat through the form
   is usable right away.
-- **Browser:** `browser_*` tools drive Argus's own Chromium (separate from yours). `browser.allowed_domains` limits the
+- **Browser:** `browser_*` tools drive Gus's own Chromium (separate from yours). `browser.allowed_domains` limits the
   sites it opens. It signs in only with your explicit OK in chat and a saved login. For CAPTCHAs and 2FA it sends you
   a one-time hand-off link to finish on your phone (Tailscale must be on).
 
@@ -154,14 +154,14 @@ python3 bin/google_auth.py --services gmail,drive # or choose
 ```
 
 It asks for the client ID and secret, opens Google's consent screen, and saves `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` and `GOOGLE_SCOPES` as Bitwarden Secrets Manager secrets. Argus reads
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` and `GOOGLE_SCOPES` as Bitwarden Secrets Manager secrets. Gus reads
 them inside the daemon only; no restart needed. Re-run to change scopes or after revoking access. Tools:
 `gmail_search`, `gmail_read`, `calendar_list`, `drive_search`, `drive_read` (`tools/google.py`).
 
 ## Agent-to-agent (A2A)
 
-Other agents (another Argus, OpenCode, Claude Code, …) can message Argus over the [A2A protocol](https://a2a-protocol.org)
-(JSON-RPC over HTTP), and Argus can message them. Tools: `a2a_peers`, `a2a_send`, `a2a_task_get`. Peers are managed in
+Other agents (another Gus, OpenCode, Claude Code, …) can message Gus over the [A2A protocol](https://a2a-protocol.org)
+(JSON-RPC over HTTP), and Gus can message them. Tools: `a2a_peers`, `a2a_send`, `a2a_task_get`. Peers are managed in
 Terminal:
 
 ```
@@ -176,7 +176,7 @@ OpenCode integration, and what's still open. Requires `"harness": "custom"`; wit
 
 ## Development
 
-This is a git repository. Not in git: `config/config.json`, `config/argus.env`, `data/`, `logs/`, `whatsapp/auth/`,
+This is a git repository. Not in git: `config/config.json`, `config/gus.env`, `data/`, `logs/`, `whatsapp/auth/`,
 `node_modules/`, `.venv/`. `config/config.example.json` is the tracked template.
 
 ```

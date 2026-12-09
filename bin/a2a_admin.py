@@ -4,7 +4,7 @@ Manage A2A peers (owner-only; run in Terminal). Peers live in config/config.json
 
   a2a_admin.py add-peer NAME [--url URL --vault-handle HANDLE]
       Creates a token the peer must send as `Authorization: Bearer <token>`. It is printed ONCE; only its SHA-256
-      hash is stored. --url/--vault-handle are only needed if Argus should also message that agent (the vault login
+      hash is stored. --url/--vault-handle are only needed if Gus should also message that agent (the vault login
       holding the token the OTHER agent gave you; its site must match --url).
   a2a_admin.py list
   a2a_admin.py remove-peer NAME
@@ -18,7 +18,7 @@ import secrets
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import argus_common as common  # noqa: E402
+import gus_common as common  # noqa: E402
 import settings  # noqa: E402
 
 NAME_RE = re.compile(r"\A[a-z0-9][a-z0-9_-]{1,31}\Z")

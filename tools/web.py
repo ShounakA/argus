@@ -10,7 +10,7 @@ import urllib.request
 
 import llm
 import usage as usage_log
-from argus_common import clip
+from gus_common import clip
 from tool_api import S, ToolError, schema
 
 SURFACE = "harness"
@@ -98,7 +98,7 @@ def web_fetch(args, ctx):
     if not isinstance(url, str):
         raise ToolError("'url' is required")
     _check_public_url(url)
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; ArgusBot/1.0)",
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; GusBot/1.0)",
                                                "Accept": "text/html,text/plain,application/json;q=0.9,*/*;q=0.5"})
     try:
         with urllib.request.build_opener(_SafeRedirect, _PinnedHTTPHandler, _PinnedHTTPSHandler).open(req, timeout=20) as r:

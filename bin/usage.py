@@ -28,7 +28,7 @@ import time
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import argus_common as common  # noqa: E402
+import gus_common as common  # noqa: E402
 import tool_api  # noqa: E402
 
 _WORK_ID = re.compile(r"\Aw\d+\Z")

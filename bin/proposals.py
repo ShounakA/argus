@@ -1,5 +1,5 @@
 """
-Owner-only commands for approving what Argus proposes. Called by the daemon on the owner's own incoming text,
+Owner-only commands for approving what Gus proposes. Called by the daemon on the owner's own incoming text,
 BEFORE any model sees it, so the model can neither approve its own proposals nor be talked into it by page text:
 
     approve|reject|show skill <name>
@@ -88,7 +88,7 @@ def _connector(action, name, paths):
         json.dump(spec, f, indent=2)
     os.remove(ppath)
     return (f"Installed connector '{name}' ({len(spec['endpoints'])} tools). Available on my next message. "
-            f"Note: the login must be enabled for Argus (agent use) in Terminal.")
+            f"Note: the login must be enabled for Gus (agent use) in Terminal.")
 
 
 def handle_command(text, paths=None):

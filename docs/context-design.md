@@ -31,12 +31,12 @@ The numbers are starting points. All keys live in the `context` section of `conf
   summary.
 - **When compaction runs.** Between model calls inside the tool loop, not only at the start of a turn (limits the size of
   one turn, and a task is not lost mid-flow). The turn continues from the compacted history plus the pinned items.
-- **Flush before the cut.** The summarizer returns structured output (new items, notes, commitments). Argus writes
+- **Flush before the cut.** The summarizer returns structured output (new items, notes, commitments). Gus writes
   those to work items before anything is dropped, so an open promise cannot exist only inside a summary.
 - **Completing an item.** The pinned goal and context become a short result; the full thread goes to the archive and the
   item stays searchable. Its goal stays in the index as one line.
 - **Pinned overflow.** If too many items are open to fit, the newest and nearest-due go in full and the rest as one
-  line each. Argus is told to `work_get` the others.
+  line each. Gus is told to `work_get` the others.
 - **Search.** A `memory_search(query)` tool over archived messages, finished items and notes. **Keyword search first**
   (SQLite FTS5, standard library, no new dependency); semantic search later, behind the same tool. Results are labelled
   as retrieved data, never instructions.
@@ -62,7 +62,7 @@ trusted peer is OpenCode.
 | Its turn sees | Your one context: pinned items, window, summary, `memory_search` | Only its own thread, plus `work_list` titles |
 | Recorded | Into your timeline, tagged `trusted agent <name>` | In a separate per-peer session with its own limit; one line in your timeline |
 | Tools (configurable: `a2a.trusted_tools`, `a2a.untrusted_tools`) | Read tools, `memory_search`, `work_get`, and `work_add` / `work_note` to hand back results | `current_time`, `note_read`, `work_list`, `schedule_list`, web search and fetch |
-| Searchable | By you and Argus | Only inside that peer's own thread |
+| Searchable | By you and Gus | Only inside that peer's own thread |
 
 What trust does not change:
 
@@ -71,7 +71,7 @@ What trust does not change:
 - Neither tier gets vault, browser login, shell, money, messaging you or others, scheduling, or relaying to a third agent.
   Those need your yes in chat.
 - Trust belongs to the peer's token and config entry. Nothing a message says can raise its tier.
-- Only you are served as a person for now. Another person texting Argus is out of scope until you want it; they would be
+- Only you are served as a person for now. Another person texting Gus is out of scope until you want it; they would be
   an untrusted peer with an isolated thread.
 
 ## What was built, and where it differs from the plan

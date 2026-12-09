@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Argus daemon: polls iMessage and WhatsApp for messages from the owner, queued A2A messages from other agents and the
+Gus daemon: polls iMessage and WhatsApp for messages from the owner, queued A2A messages from other agents and the
 schedule, runs a turn for each (our own harness, or Claude Code in print mode), and sends the answer back.
 
 Everything the loop needs lives on one `Daemon`: where files are (`paths`), the current `config`, the channel cursors
@@ -14,16 +14,16 @@ import time
 import traceback
 from datetime import datetime, timedelta
 
-import argus_common  # noqa: E402
+import gus_common  # noqa: E402
 import channels as channels_mod  # noqa: E402  (WhatsApp and iMessage behind one interface)
 import claude_cli  # noqa: E402  (the older `claude -p` way of running a turn)
 import proposals  # noqa: E402  (owner-only `approve skill ...` commands, handled before any model sees the text)
 import settings  # noqa: E402  (the one reader of config/config.json)
 from a2a_store import A2AStore  # noqa: E402  (queue of messages from other agents, filled by bin/a2a_server.py)
-from argus_common import is_iso as _is_iso, load_json, locked_json, next_occurrence, parse_iso, save_json  # noqa: E402
+from gus_common import is_iso as _is_iso, load_json, locked_json, next_occurrence, parse_iso, save_json  # noqa: E402
 from reply import Reply  # noqa: E402
 from tool_api import PATHS  # noqa: E402
-from work_store import WorkStore, strip_legacy_mark  # noqa: E402  (what Argus is doing for him, and what came of it)
+from work_store import WorkStore, strip_legacy_mark  # noqa: E402  (what Gus is doing for him, and what came of it)
 
 MAX_SEND_ATTEMPTS = 5
 MAX_RUN_ATTEMPTS = 3   # a scheduled turn that fails is run again (2, then 4 minutes later); the third failure tells him
@@ -85,7 +85,7 @@ class Daemon:
         if stray != self._reported_keys:
             self._reported_keys = stray
             if stray:
-                self.log(f"config.json has keys Argus never reads (typo?): {', '.join(stray)}")
+                self.log(f"config.json has keys Gus never reads (typo?): {', '.join(stray)}")
 
     # --- one turn -------------------------------------------------------------------------------------------------
 
@@ -118,7 +118,7 @@ class Daemon:
         model), then a turn, then the answer, then feedback on the original message."""
         config = self.config
         self.log(f"[{channel.name}] {msg.label} in: {msg.text[:100]}")
-        self.state.setdefault("last_session", {})[channel.name] = msg.session_key  # where Argus's own texts belong
+        self.state.setdefault("last_session", {})[channel.name] = msg.session_key  # where Gus's own texts belong
         cmd_reply = proposals.handle_command(msg.text, self.paths)
         if cmd_reply is not None:  # `approve skill x` etc.: deterministic, owner-only, never reaches a model
             channel.say(msg.reply_to, cmd_reply, config)
@@ -145,7 +145,7 @@ class Daemon:
     # --- telling the owner something ------------------------------------------------------------------------------
 
     def deliver(self, chat, text, source=None):
-        """Send Argus's own words to the owner on `chat` ("whatsapp" or "imessage"). Returns True/False for a send
+        """Send Gus's own words to the owner on `chat` ("whatsapp" or "imessage"). Returns True/False for a send
         that worked or failed, or None if the owner has no address on any channel that can take it. `source` names
         what it came from ("routine s2"); a sent message is also written into that chat's conversation."""
         wa, im, config = self.channels["whatsapp"], self.channels["imessage"], self.config
@@ -365,7 +365,7 @@ class Daemon:
         save_json(self.paths.state, self.state)
 
     def run(self):
-        self.log("Argus daemon starting")
+        self.log("Gus daemon starting")
         imported = self.work.migrate()
         if imported:
             self.log(f"[work] imported {imported} tasks from tasks.json into work.json")
@@ -381,7 +381,7 @@ class Daemon:
 def main():
     # Only the running daemon loads the env file (so subprocess.run(['claude', ...]) inherits the token). Importing
     # this module, as the tests do, must not pull real secrets into the process.
-    argus_common.load_env_file(PATHS.env, override=True)
+    gus_common.load_env_file(PATHS.env, override=True)
     Daemon().run()
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Conversation storage: what Argus remembers of talking to its owner.
+"""Conversation storage: what Gus remembers of talking to its owner.
 
-There is ONE conversation per owner, however he reaches Argus: WhatsApp, iMessage and the command line all read and
+There is ONE conversation per owner, however he reaches Gus: WhatsApp, iMessage and the command line all read and
 write the session called "owner". Each user message in it carries the channel it came from. Scheduled runs
 (`schedule:<id>`) and agents (`a2a:<peer>:<ctx>`) keep sessions of their own.
 
@@ -16,7 +16,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import argus_common as common  # noqa: E402
+import gus_common as common  # noqa: E402
 
 OWNER = "owner"
 OWNER_CHANNELS = ("whatsapp", "imessage", "cli")  # session keys that start "<one of these>:" are the owner
@@ -120,7 +120,7 @@ class SessionStore:
         return True
 
     def record_outbound(self, key, text, source, when=None):
-        """Put something Argus said on its own (a routine's check-in, a note about an agent) into the conversation it
+        """Put something Gus said on its own (a routine's check-in, a note about an agent) into the conversation it
         was sent to, so his reply ("yes, book it") has the message it answers. Merged into the last reply if that was a
         plain one, so the history keeps alternating roles."""
         s = self.load(key)
@@ -128,7 +128,7 @@ class SessionStore:
         note = f"[{source}, {when}] {text}"
         msgs = s["messages"]
         if not msgs:
-            msgs.append({"role": "user", "content": "[conversation started by Argus]"})
+            msgs.append({"role": "user", "content": "[conversation started by Gus]"})
         last = msgs[-1]
         if last.get("role") == "assistant" and not last.get("tool_calls"):
             last["content"] = (last.get("content") or "") + "\n\n" + note

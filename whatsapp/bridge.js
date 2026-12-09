@@ -1,4 +1,4 @@
-// Argus WhatsApp bridge — standalone Baileys connection, independent of any other agent.
+// Gus WhatsApp bridge — standalone Baileys connection, independent of any other agent.
 // - On first run, prints a QR code to scan with WhatsApp (Link a Device).
 // - Appends every incoming text message as a JSON line to ../data/wa_inbox.jsonl
 // - Runs a tiny local HTTP server on 127.0.0.1:7890 so the Python daemon can send replies:
@@ -36,7 +36,7 @@ function log(...args) {
 // Messages that arrive while this bridge was disconnected are delivered on reconnect with upsert type 'append'
 // (Baileys: `node.attrs.offline ? 'append' : 'notify'`). We accept them, but not stale ones (a long-past backlog
 // or history sync), and never twice: ids already in the inbox (or seen this run) are skipped.
-const MAX_OFFLINE_AGE_SEC = Number(process.env.ARGUS_MAX_OFFLINE_AGE_SEC || 6 * 3600);
+const MAX_OFFLINE_AGE_SEC = Number(process.env.GUS_MAX_OFFLINE_AGE_SEC || 6 * 3600);
 const seenIds = new Set();
 try {
   for (const line of fs.readFileSync(INBOX_FILE, 'utf8').split('\n').slice(-500)) {
@@ -110,10 +110,10 @@ async function start() {
       // where you are the only human participant (self-chat, or a group you've
       // made solely for talking to this bot), where every message you send is
       // technically "fromMe" and is the only way to message the bot at all.
-      const soloChatJids = (process.env.ARGUS_SOLO_CHAT_JIDS || '').split(',').filter(Boolean);
+      const soloChatJids = (process.env.GUS_SOLO_CHAT_JIDS || '').split(',').filter(Boolean);
       const isSoloChat = isSelfChat || soloChatJids.includes(jid);
       if (msg.key.fromMe && !isSoloChat) continue;
-      // A shared pin / live location: save it for Argus to use ("weather here").
+      // A shared pin / live location: save it for Gus to use ("weather here").
       // Not forwarded as a chat message, so it doesn't trigger a reply.
       const loc = content.locationMessage || content.liveLocationMessage;
       if (loc && isSoloChat && loc.degreesLatitude != null) {

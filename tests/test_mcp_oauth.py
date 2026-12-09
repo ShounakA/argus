@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "bin"))
-import argus_vault  # noqa: E402
+import gus_vault  # noqa: E402
 import mcp_client  # noqa: E402
 import mcp_oauth  # noqa: E402
 import toolkit  # noqa: E402
@@ -34,17 +34,17 @@ def check(cond, what):
 
 # --- the Keychain, stubbed ---
 kc = {}
-argus_vault.keychain_put = lambda name, secret: kc.__setitem__(name, secret)
-argus_vault.keychain_delete = lambda name: kc.pop(name, None)
+gus_vault.keychain_put = lambda name, secret: kc.__setitem__(name, secret)
+gus_vault.keychain_delete = lambda name: kc.pop(name, None)
 
 
 def _get(name):
     if name not in kc:
-        raise argus_vault.VaultError("secret not found in Keychain")
+        raise gus_vault.VaultError("secret not found in Keychain")
     return kc[name]
 
 
-argus_vault.keychain_get = _get
+gus_vault.keychain_get = _get
 
 # --- the fake servers ---
 S = {"approved": True, "registrations": 0, "tokens": {}, "refresh_tokens": {}, "codes": {}, "seq": 0, "log": [],
@@ -139,7 +139,7 @@ def free_port():
         return s.getsockname()[1]
 
 
-root = tempfile.mkdtemp(prefix="argus-oauth-")
+root = tempfile.mkdtemp(prefix="gus-oauth-")
 paths = Paths(root)
 os.makedirs(os.path.dirname(paths.config))
 PORT = free_port()

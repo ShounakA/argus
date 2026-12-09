@@ -8,14 +8,14 @@ cp config/config.example.json config/config.json     # then fill in owner.* (see
 ```
 
 The daemon re-reads `config.json` every cycle, so config changes need no restart. Python code changes and
-`config/argus.env` changes do:
+`config/gus.env` changes do:
 
 ```
-launchctl kickstart -k gui/$(id -u)/com.argus.daemon     # the daemon
-launchctl kickstart -k gui/$(id -u)/com.argus.a2a        # the A2A listener
+launchctl kickstart -k gui/$(id -u)/com.gus.daemon     # the daemon
+launchctl kickstart -k gui/$(id -u)/com.gus.a2a        # the A2A listener
 ```
 
-Secrets are not in `config.json`. They live in `config/argus.env` (gitignored, never readable by the model):
+Secrets are not in `config.json`. They live in `config/gus.env` (gitignored, never readable by the model):
 
 | Variable | Needed for |
 |---|---|
@@ -37,14 +37,14 @@ is anything else.
 | `allowed_tools` | `Read,Write,Edit,Bash,WebSearch,WebFetch` | claude -p | Used only when `gateway.enabled` is false. |
 | `wa_bridge_url` | `http://127.0.0.1:7890` | both | Where the WhatsApp bridge listens. |
 
-## `owner`: who Argus answers
+## `owner`: who Gus answers
 
 Only messages from these identifiers get a reply. Everyone else is ignored, even if they text the linked accounts.
 
 | Key | Meaning |
 |---|---|
 | `owner.imessage_handles` | Your number(s) or Apple ID(s), as in `imsg chats --json` (field `identifier`), e.g. `["+14155551212"]`. |
-| `owner.whatsapp_jids` | Your WhatsApp id(s), e.g. `"14155551212@s.whatsapp.net"` or a `...@lid`. They appear in `data/wa_inbox.jsonl` after you text the linked number. The first one is where Argus's own notes and scheduled texts go. |
+| `owner.whatsapp_jids` | Your WhatsApp id(s), e.g. `"14155551212@s.whatsapp.net"` or a `...@lid`. They appear in `data/wa_inbox.jsonl` after you text the linked number. The first one is where Gus's own notes and scheduled texts go. |
 
 ## `channels`
 
@@ -66,7 +66,7 @@ polled, isn't chosen for notes to you, and new routines can't be set to use it.
 | `cache`, `cache_ttl` | `true`, `"5m"` | Prompt caching for Anthropic models; `"1h"` costs more to write but survives idle gaps. |
 | `base_url`, `decisions_url` | OpenRouter's | Override only to point at a different OpenRouter-compatible endpoint (the tests do). |
 
-## `context`: how much Argus keeps in view
+## `context`: how much Gus keeps in view
 
 One conversation serves every channel; see [context-design.md](context-design.md). These are its limits. The first
 three used to live under `openrouter` and are still read from there if not set here.
@@ -105,11 +105,11 @@ allowlist of secret names). The bootstrap `BWS_ACCESS_TOKEN` is never passed thr
 
 **Optional and off by default** (`enabled: false` in the example config). Settings for the client of a separate `vault-gate` service you run yourself, which creates the one-time form where you enter a
 password or token (it goes straight to Bitwarden, never through chat). `enabled`, `dir` (where vault-gate is checked
-out), `bws_bin` (the `bws` binary, default `bws` on PATH), `env_file` (where `BWS_ACCESS_TOKEN` is read from; default `config/argus.env`) and `project_id`.
+out), `bws_bin` (the `bws` binary, default `bws` on PATH), `env_file` (where `BWS_ACCESS_TOKEN` is read from; default `config/gus.env`) and `project_id`.
 
 ## `browser`
 
-Argus's own Chromium. `enabled`; `name` (profile name, default `argus`); `cdp_port` (9322); `server_port` (9381, the
+Gus's own Chromium. `enabled`; `name` (profile name, default `gus`); `cdp_port` (9322); `server_port` (9381, the
 live view for hand-offs); `headless` (default `true`); `allow_local` (default `false`: local and private addresses
 are blocked); and **`allowed_domains`**, the only sites it will open (for example `"linkedin.com"`).
 
@@ -120,7 +120,7 @@ are blocked); and **`allowed_domains`**, the only sites it will open (for exampl
 ## `mcp`: other MCP servers
 
 Harness mode only (`claude -p` mode can't use them). Only you can add a server: the model cannot write `config/`.
-Check one with `python3 bin/mcp_client.py check [server]`; ask Argus `mcp_status` to see why a server is down.
+Check one with `python3 bin/mcp_client.py check [server]`; ask Gus `mcp_status` to see why a server is down.
 
 ```json
 "mcp": {
@@ -146,7 +146,7 @@ Per server, either **stdio** (a local process):
 |---|---|
 | `command`, `args` | What to run. `command` is looked up on a PATH that includes `/opt/homebrew/bin` and `/usr/local/bin` (launchd's own is short). |
 | `env` | Extra plain environment variables. The child gets only `PATH`, `HOME`, `USER`, `LANG`, `TMPDIR`, `SHELL`, `TERM` from the daemon, **not** its other environment, so your API keys are not handed over. |
-| `secret_env` | `{"VAR": "<vault handle>"}`: puts that saved login's secret into the child's environment only. The login must be enabled for Argus. |
+| `secret_env` | `{"VAR": "<vault handle>"}`: puts that saved login's secret into the child's environment only. The login must be enabled for Gus. |
 | `cwd` | Working directory (default `data/mcp/<name>/`). |
 
 or **HTTP** (a remote streamable-HTTP server):
@@ -162,7 +162,7 @@ And for both: `enabled` (set `false` to switch one off), `allow` (a list of the 
 How its tools are treated:
 
 - A tool is flagged **"confirm first"** unless the server marks it `readOnlyHint`. Output is labelled untrusted data.
-- Servers can't ask Argus for anything: sampling, roots and elicitation are refused. Resources and prompts are not used.
+- Servers can't ask Gus for anything: sampling, roots and elicitation are refused. Resources and prompts are not used.
 - **Fast turns and A2A peers don't get these tools** (they have their own allowlists). To allow one, add its `mcp_...` name to `openrouter.fast_tools` or `a2a.trusted_tools`.
 - A server that fails to connect is retried with a growing delay (30s, 1m, 2m ... 10m), never on every turn. A stdio server that dies is restarted on the next call; the call it died in is not repeated, because it may already have run.
 - Not supported: the older HTTP+SSE transport.
@@ -178,7 +178,7 @@ See [a2a.md](a2a.md) for how it works and how to add an agent.
 | `public_url` | `""` | The https URL other devices reach it on (from `tailscale serve`); shown in the agent card. |
 | `peers.<name>.token_sha256` | | SHA-256 of the token that peer must send. Created by `a2a_admin.py add-peer`; the token itself is never stored. |
 | `peers.<name>.trust` | `untrusted` | `trusted` for your own agents (shares your conversation, gets more tools); anything else is untrusted. See [a2a.md](a2a.md). |
-| `peers.<name>.url`, `.vault_handle` | | Only if Argus should message that peer: its URL, and the vault login holding the token **they** gave you. |
+| `peers.<name>.url`, `.vault_handle` | | Only if Gus should message that peer: its URL, and the vault login holding the token **they** gave you. |
 | `notify_owner` | `true` | Text you a short note for every exchange. |
 | `rate_per_min` | `10` | Messages per peer per minute before refusing. |
 | `max_pending` | `10` | Unfinished tasks per peer before refusing. |
@@ -189,5 +189,5 @@ See [a2a.md](a2a.md) for how it works and how to add an agent.
 
 ## Environment overrides
 
-`ARGUS_CONFIG` (a config file path, read by the browser driver) and `ARGUS_VAULT_BACKEND` (`keychain`, `secret-tool` or `file`; default `keychain` on macOS, `file` elsewhere), `ARGUS_VAULT_SERVICE` (the Keychain service name,
-default `argus-vault`) are the only environment variables read besides the secrets above.
+`GUS_CONFIG` (a config file path, read by the browser driver) and `GUS_VAULT_BACKEND` (`keychain`, `secret-tool` or `file`; default `keychain` on macOS, `file` elsewhere), `GUS_VAULT_SERVICE` (the Keychain service name,
+default `gus-vault`) are the only environment variables read besides the secrets above.

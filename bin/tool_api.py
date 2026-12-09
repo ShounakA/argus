@@ -15,7 +15,7 @@ class ToolError(Exception):
 
 
 class Paths:
-    """Where Argus keeps its files, all derived from one root. Production uses PATHS (the project); a test builds
+    """Where Gus keeps its files, all derived from one root. Production uses PATHS (the project); a test builds
     Paths(tmpdir) and passes it in, so nothing has to patch module globals and nothing can touch the real data/."""
 
     def __init__(self, root=ROOT, tools=None):
@@ -36,7 +36,7 @@ class Paths:
         self.tools = tools or os.path.join(ROOT, "tools")
         self.skills, self.connectors = j("skills"), j("connectors")
         self.persona = j("CLAUDE.md")
-        self.config, self.env = j("config", "config.json"), j("config", "argus.env")
+        self.config, self.env = j("config", "config.json"), j("config", "gus.env")
 
 
 PATHS = Paths(ROOT)  # the real project; code takes `paths=None` and falls back to this at call time

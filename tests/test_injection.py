@@ -22,7 +22,7 @@ def check(cond, what, got=""):
     n += 1
 
 
-tmp = tempfile.mkdtemp(prefix="argus-test-")
+tmp = tempfile.mkdtemp(prefix="gus-test-")
 tools_dir = os.path.join(tmp, "tools")
 os.makedirs(tools_dir)
 open(os.path.join(tools_dir, "shout.py"), "w").write('''
@@ -118,7 +118,7 @@ check(any(m.get("content") == "[via imessage] what was the code word?" for m in 
 check(all("channel" not in m for m in seen), "bookkeeping never goes to the model")
 os.remove(os.path.join(paths.sessions, "owner.json"))  # the next block starts empty
 
-# --- Argus's own messages land in the conversation they were sent to ------------------------------------------------
+# --- Gus's own messages land in the conversation they were sent to ------------------------------------------------
 hx = harness.Harness(client=FakeClient(), registry=registry, log=lambda m: None)
 hx.record_outbound("whatsapp:me", "Flight dropped to $400. Book it?", "routine s2", when="Fri 09:00")
 m = hx.load_session("whatsapp:me")["messages"]

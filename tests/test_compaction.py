@@ -27,7 +27,7 @@ def check(cond, what, got=""):
 
 
 def fresh():
-    p = Paths(tempfile.mkdtemp(prefix="argus-test-"))
+    p = Paths(tempfile.mkdtemp(prefix="gus-test-"))
     os.makedirs(p.data)
     return p
 
@@ -171,7 +171,7 @@ cx4.run(s, "whatsapp:me", {}, dict(LIM, summary_tokens=100), [])
 check(len(s["summary"]) == 400, "an over-long summary is cut to its limit", len(s["summary"]))
 
 # --- mid-turn: a task that outgrows the budget is compacted between model calls and still finishes ----------------------------
-tmp = tempfile.mkdtemp(prefix="argus-test-")
+tmp = tempfile.mkdtemp(prefix="gus-test-")
 tools_dir = os.path.join(tmp, "tools")
 os.makedirs(tools_dir)
 open(os.path.join(tools_dir, "step.py"), "w").write('''
@@ -232,7 +232,7 @@ class Dies(Long):
         return super().chat(cfg, model, messages, tools, last_usage, **kw)
 
 
-p6 = Paths(tempfile.mkdtemp(prefix="argus-test-"), tools=tools_dir)
+p6 = Paths(tempfile.mkdtemp(prefix="gus-test-"), tools=tools_dir)
 os.makedirs(p6.data)
 hx2 = harness.Harness(client=Dies(), registry=toolkit.ToolRegistry(p6), log=lambda m: None)
 hx2.save_session("whatsapp:me", {"messages": old, "summary": "", "prompt_tokens": 0})

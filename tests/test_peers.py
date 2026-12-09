@@ -44,7 +44,7 @@ check(storage_key("a2a:opencode:c1", {"opencode"}) == "owner" and storage_key("a
 check(storage_key("a2a:opencode-evil:c1", {"opencode"}) == "a2a:opencode-evil:c1", "a name that merely starts the same is not trusted")
 
 # --- tools ----------------------------------------------------------------------------------------------------------------
-tools = toolkit.ToolRegistry(Paths(tempfile.mkdtemp(prefix="argus-test-"))).load_tools("harness", lambda m: None)
+tools = toolkit.ToolRegistry(Paths(tempfile.mkdtemp(prefix="gus-test-"))).load_tools("harness", lambda m: None)
 untrusted, trusted = set(harness.peer_tools(tools, {})), set(harness.peer_tools(tools, {}, "trusted"))
 check(untrusted == set(harness.DEFAULT_PEER_TOOLS) & set(tools), "untrusted: the read-only defaults")
 extra = trusted - untrusted
@@ -78,7 +78,7 @@ class Fake:
         return {"role": "assistant", "content": "ok"}
 
 
-tmp = tempfile.mkdtemp(prefix="argus-test-")
+tmp = tempfile.mkdtemp(prefix="gus-test-")
 paths = Paths(tmp)
 os.makedirs(paths.data)
 work = WorkStore(paths)
@@ -132,7 +132,7 @@ check(os.path.exists(os.path.join(paths.sessions, "owner.json")), "the owner's c
 
 # --- the daemon: framing, one-off handling, no duplicate note --------------------------------------------------------------
 from a2a_store import A2AStore  # noqa: E402
-dpaths = Paths(tempfile.mkdtemp(prefix="argus-test-"))
+dpaths = Paths(tempfile.mkdtemp(prefix="gus-test-"))
 os.makedirs(dpaths.data)
 prompts, notes = [], []
 d = daemon.Daemon(dpaths, channels={}, run_turn=lambda p, k: Reply.of(prompts.append((p, k)) or "done"))

@@ -61,7 +61,7 @@ if not sandbox_available():
 else:
     r = run("bash", {"command": "echo hi; python3 -c 'print(1+1)'"})
     check(r.strip() == "hi\n2", "bash works", r)
-    out = run("bash", {"command": "cat config/argus.env"})
+    out = run("bash", {"command": "cat config/gus.env"})
     check(blocked(out) and "OPENROUTER" not in out, "bash can't read the env file", out)
     check(blocked(run("bash", {"command": "ls data/browser-viewer"})), "bash can't list the browser profile")
     check(blocked(run("bash", {"command": "cat data/browser-viewer/token"})), "bash can't read the viewer token")
@@ -83,14 +83,14 @@ else:
           "no secrets in the bash environment")
 
 # --- file tools: path guards ---------------------------------------------------------------
-check("1: # Argus" in run("read_file", {"path": "README.md", "limit": 2}), "read_file reads project files")
-check(run("read_file", {"path": "config/argus.env"}) == "error: that path is blocked", "env file is blocked")
+check("1: # Gus" in run("read_file", {"path": "README.md", "limit": 2}), "read_file reads project files")
+check(run("read_file", {"path": "config/gus.env"}) == "error: that path is blocked", "env file is blocked")
 check(run("read_file", {"path": "data/browser-viewer/token"}) == "error: that path is blocked", "viewer token is blocked")
 check(run("read_file", {"path": "/etc/passwd"}) == "error: that path is outside the project", "outside the project")
 check(run("read_file", {"path": "../../.ssh/id_rsa"}) == "error: that path is outside the project", "traversal blocked")
 for args in ({"path": "bin/x.py", "content": "x"}, {"path": "data/sessions/a.json", "content": "x"}):
     check("protected" in run("write_file", args), f"write_file refuses {args['path']}")
-check("protected" in run("edit_file", {"path": "CLAUDE.md", "old_string": "Argus", "new_string": "X"}), "edit_file refuses CLAUDE.md")
+check("protected" in run("edit_file", {"path": "CLAUDE.md", "old_string": "Gus", "new_string": "X"}), "edit_file refuses CLAUDE.md")
 try:
     check("wrote 5 characters" in run("write_file", {"path": "data/scratch/ok.txt", "content": "hello"}), "scratch write works")
     check("1 replacement" in run("edit_file", {"path": "data/scratch/ok.txt", "old_string": "hello", "new_string": "bye"}), "scratch edit works")

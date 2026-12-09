@@ -419,7 +419,7 @@
   }
  },
  "work_add": {
-  "description": "Track a job. Put what he wants in `goal` and everything you know in `context` (quote him where it matters): later you will have only this, not the conversation. `owner` is argus (you), user (his to do) or peer:<name>. `due` is an ISO datetime with offset.",
+  "description": "Track a job. Put what he wants in `goal` and everything you know in `context` (quote him where it matters): later you will have only this, not the conversation. `owner` is gus (you), user (his to do) or peer:<name>. `due` is an ISO datetime with offset.",
   "schema": {
    "type": "object",
    "properties": {
@@ -440,7 +440,7 @@
     },
     "owner": {
      "type": "string",
-     "description": "argus, user, or peer:<name>"
+     "description": "gus, user, or peer:<name>"
     }
    },
    "required": [
@@ -540,7 +540,7 @@
     },
     "owner": {
      "type": "string",
-     "description": "argus, user, or peer:<name>"
+     "description": "gus, user, or peer:<name>"
     },
     "due": {
      "type": "string"

@@ -1,11 +1,11 @@
-"""browser_* — the agent's own Chrome, driven through bin/argus_browser.py (needs the venv's aiohttp)."""
+"""browser_* — the agent's own Chrome, driven through bin/gus_browser.py (needs the venv's aiohttp)."""
 import json
 import os
 import subprocess
 
 from tool_api import ROOT, S, ToolError, schema, text
 
-BROWSER_CLI = os.path.join(ROOT, "bin", "argus_browser.py")
+BROWSER_CLI = os.path.join(ROOT, "bin", "gus_browser.py")
 VENV_PY = os.path.join(ROOT, ".venv", "bin", "python")
 
 
@@ -13,7 +13,7 @@ def _browser(cmd, args, timeout=120):
     """Run the browser driver and return its JSON result."""
     if not os.path.exists(VENV_PY):
         raise ToolError("the browser isn't installed (missing .venv)")
-    env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "USER", "LANG", "ARGUS_CONFIG") if k in os.environ}
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "USER", "LANG", "GUS_CONFIG") if k in os.environ}
     try:
         p = subprocess.run([VENV_PY, BROWSER_CLI, cmd, json.dumps(args)], capture_output=True, text=True,
                            timeout=timeout, stdin=subprocess.DEVNULL, env=env, cwd=ROOT)

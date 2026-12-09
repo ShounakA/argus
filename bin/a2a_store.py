@@ -9,7 +9,7 @@ import contextlib
 import time
 import uuid
 
-import argus_common as common
+import gus_common as common
 import tool_api
 
 STUCK_AFTER_SEC = 900        # a task "working" this long means the daemon died mid-run

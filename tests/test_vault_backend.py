@@ -6,8 +6,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "bin"))
-os.environ["ARGUS_VAULT_BACKEND"] = "file"
-import argus_vault as v  # noqa: E402
+os.environ["GUS_VAULT_BACKEND"] = "file"
+import gus_vault as v  # noqa: E402
 
 tmp = tempfile.mkdtemp()
 v.VAULT_DIR = os.path.join(tmp, "vault")

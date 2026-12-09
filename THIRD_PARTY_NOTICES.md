@@ -1,12 +1,12 @@
 # Third-party notices
 
-Argus includes or is derived from the MIT-licensed projects below. Their copyright notices and the MIT permission
+Gus includes or is derived from the MIT-licensed projects below. Their copyright notices and the MIT permission
 notice are reproduced here as the license requires.
 
 | Project | Used for | Copyright |
 |---|---|---|
-| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Design and code adapted for the Bitwarden Secrets Manager integration (`bin/bws_secrets.py`) and the login vault (`bin/argus_vault.py`, `bin/vault_gate.py`) | Copyright (c) 2025 Nous Research |
-| [OpenInstinct](https://github.com/Merit-Systems/OpenInstinct) | The model-blind login vault design that `bin/argus_vault.py` follows | Copyright (c) 2026 Merit Systems, Inc. |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) | Design and code adapted for the Bitwarden Secrets Manager integration (`bin/bws_secrets.py`) and the login vault (`bin/gus_vault.py`, `bin/vault_gate.py`) | Copyright (c) 2025 Nous Research |
+| [OpenInstinct](https://github.com/Merit-Systems/OpenInstinct) | The model-blind login vault design that `bin/gus_vault.py` follows | Copyright (c) 2026 Merit Systems, Inc. |
 | [hermes-browser-viewer](https://github.com/vittoriocompagno/hermes-browser-viewer) | Vendored unmodified in `browser/` (its own `LICENSE` and `NOTICE.md` are kept there) | Copyright (c) 2026 Vittorio Compagno |
 
 npm dependencies of the WhatsApp bridge (`whatsapp/package-lock.json`) keep their own licenses.

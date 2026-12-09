@@ -1,4 +1,4 @@
-"""Shared helpers for the Argus daemon and the tool gateway (argus_mcp.py)."""
+"""Shared helpers for the Gus daemon and the tool gateway (gus_mcp.py)."""
 import contextlib
 import fcntl
 import json

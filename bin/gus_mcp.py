@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Argus tool gateway for claude_cli mode — a local MCP server (stdio) that gives Claude Code the typed, validated
-Argus tools instead of raw file/shell access to Argus's own state.
+Gus tool gateway for claude_cli mode — a local MCP server (stdio) that gives Claude Code the typed, validated
+Gus tools instead of raw file/shell access to Gus's own state.
 
 The tools themselves live in tools/*.py and are shared with the custom harness (see toolkit.py). This file is
 only the MCP protocol shim. It exposes the "mcp" surface: modules marked SURFACE = "harness" (bash, files, web,
@@ -39,7 +39,7 @@ def handle(msg):
     if method == "initialize":
         client_version = (msg.get("params") or {}).get("protocolVersion") or PROTOCOL_VERSION
         return _result(req_id, {"protocolVersion": client_version, "capabilities": {"tools": {}},
-                                "serverInfo": {"name": "argus", "version": "2.0"}})
+                                "serverInfo": {"name": "gus", "version": "2.0"}})
     if method == "ping":
         return _result(req_id, {})
     if method == "tools/list":

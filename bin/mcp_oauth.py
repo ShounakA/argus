@@ -11,7 +11,7 @@ OAuth sign-in for remote MCP servers: authorization code + PKCE (S256), the way 
                goes on both the authorize and the token request, or the token has the wrong audience.
     use        mcp_client asks for a token on every request; one close to expiry is refreshed first.
 
-Where things live: the access and refresh tokens are in the macOS Keychain (service argus-vault, names
+Where things live: the access and refresh tokens are in the macOS Keychain (service gus-vault, names
 mcp-oauth-<server>-at / -rt). Everything that is not secret (client id, endpoints, expiry, scope) is in
 data/mcp/oauth/<server>.json. The model never sees either. Only an owner at a terminal can sign in.
 
@@ -34,7 +34,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-import argus_vault
+import gus_vault
 from tool_api import ToolError
 
 DEFAULT_PORT = 7893
@@ -69,7 +69,7 @@ def _request(method, url, headers=None, body=None, timeout=20):
     """(status, lowercase headers, text). No redirects, no proxies, https or localhost only."""
     _check_url(url, "endpoint")
     # an explicit User-Agent: Cloudflare-fronted servers refuse Python's default one
-    req = urllib.request.Request(url, data=body, method=method, headers={"User-Agent": "argus-mcp/1", **(headers or {})})
+    req = urllib.request.Request(url, data=body, method=method, headers={"User-Agent": "gus-mcp/1", **(headers or {})})
     try:
         with _opener.open(req, timeout=timeout) as r:
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read(1 << 20).decode("utf-8", "replace")
@@ -138,9 +138,9 @@ def _store(paths, server, meta, tok):
     if not isinstance(at, str) or not at:
         raise OAuthError("the authorization server sent no access token")
     exp = time.time() + int(tok["expires_in"]) if isinstance(tok.get("expires_in"), (int, float)) else (_jwt_exp(at) or time.time() + 3600)
-    argus_vault.keychain_put(_kc(server, "at"), at)
+    gus_vault.keychain_put(_kc(server, "at"), at)
     if isinstance(tok.get("refresh_token"), str) and tok["refresh_token"]:
-        argus_vault.keychain_put(_kc(server, "rt"), tok["refresh_token"])   # a rotated one replaces the old
+        gus_vault.keychain_put(_kc(server, "rt"), tok["refresh_token"])   # a rotated one replaces the old
     meta.update(expires_at=exp, scope=tok.get("scope") or meta.get("scope"), has_refresh=bool(
         tok.get("refresh_token") or meta.get("has_refresh")))
     _save_meta(paths, server, meta)
@@ -148,7 +148,7 @@ def _store(paths, server, meta, tok):
 
 def logout(paths, server):
     for kind in ("at", "rt"):
-        argus_vault.keychain_delete(_kc(server, kind))
+        gus_vault.keychain_delete(_kc(server, kind))
     try:
         os.remove(_meta_path(paths, server))
     except OSError:
@@ -167,15 +167,15 @@ def access_token(paths, server, force_refresh=False):
         if force_refresh or time.time() >= float(meta.get("expires_at") or 0) - SKEW:
             _refresh(paths, server, meta)
         try:
-            return argus_vault.keychain_get(_kc(server, "at"))
-        except argus_vault.VaultError:
+            return gus_vault.keychain_get(_kc(server, "at"))
+        except gus_vault.VaultError:
             raise OAuthError(f"the saved sign-in is missing: run `python3 bin/mcp_client.py login {server}`")
 
 
 def _refresh(paths, server, meta):
     try:
-        rt = argus_vault.keychain_get(_kc(server, "rt"))
-    except argus_vault.VaultError:
+        rt = gus_vault.keychain_get(_kc(server, "rt"))
+    except gus_vault.VaultError:
         raise OAuthError(f"the sign-in expired and has no refresh token: run `python3 bin/mcp_client.py login {server}`")
     form = {"grant_type": "refresh_token", "refresh_token": rt, "client_id": meta["client_id"], "resource": meta["resource"]}
     status, _, text = _request("POST", meta["token_endpoint"], {"Content-Type": "application/x-www-form-urlencoded",
@@ -192,7 +192,7 @@ def discover(url):
     status, hdrs, _ = _request("POST", url, {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
                                json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
                                    "protocolVersion": "2025-06-18", "capabilities": {},
-                                   "clientInfo": {"name": "argus", "version": "1"}}}).encode())
+                                   "clientInfo": {"name": "gus", "version": "1"}}}).encode())
     if status != 401:
         raise OAuthError(f"the server answered HTTP {status} instead of asking for sign-in (401)")
     www = hdrs.get("www-authenticate", "")
@@ -235,7 +235,7 @@ def _register(d, redirect_uri, scope, client_id_url):
         return client_id_url, "cimd"
     if not d.get("registration_endpoint"):
         raise OAuthError("the authorization server offers no client registration (and no oauth.client_id_url is set)")
-    body = {"client_name": "Argus", "redirect_uris": [redirect_uri], "grant_types": ["authorization_code", "refresh_token"],
+    body = {"client_name": "Gus", "redirect_uris": [redirect_uri], "grant_types": ["authorization_code", "refresh_token"],
             "response_types": ["code"], "token_endpoint_auth_method": "none", "scope": scope}
     status, _, text = _request("POST", d["registration_endpoint"], {"Content-Type": "application/json", "Accept": "application/json"},
                                json.dumps(body).encode())
@@ -264,8 +264,8 @@ def _wait_for_callback(port, state, timeout):
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
             self.end_headers()
-            self.wfile.write(b"Argus: signed in. You can close this tab." if q.get("state") == state and "code" in q
-                             else b"Argus: sign-in did not complete. Go back to the terminal.")
+            self.wfile.write(b"Gus: signed in. You can close this tab." if q.get("state") == state and "code" in q
+                             else b"Gus: sign-in did not complete. Go back to the terminal.")
 
     try:
         srv = HTTPServer(("127.0.0.1", port), H)

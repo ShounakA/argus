@@ -3,7 +3,7 @@
 Before this, eight modules each built the config path and read the file their own way. `load` is now the only reader.
 `unknown_keys` compares a config against KNOWN so a typo such as `a2a.peer_tool` is logged instead of silently ignored.
 """
-import argus_common
+import gus_common
 from tool_api import PATHS
 
 # Keys we read. A value of None means "any keys below here are fine" (free-form data).
@@ -69,16 +69,16 @@ def config_path(paths=None):
 
 def load(paths=None):
     """The parsed config.json, or {} if there is none. A file that isn't valid JSON raises ValueError."""
-    return argus_common.load_json(config_path(paths), {})
+    return gus_common.load_json(config_path(paths), {})
 
 
 def load_file(path):
-    """Like `load` for an explicit file (the browser driver is pointed at one with ARGUS_CONFIG)."""
-    return argus_common.load_json(path, {})
+    """Like `load` for an explicit file (the browser driver is pointed at one with GUS_CONFIG)."""
+    return gus_common.load_json(path, {})
 
 
 def unknown_keys(config, known=KNOWN, prefix=""):
-    """Dotted names of keys in `config` that Argus never reads: ['a2a.peer_tool']."""
+    """Dotted names of keys in `config` that Gus never reads: ['a2a.peer_tool']."""
     out = []
     for key, value in (config or {}).items():
         name = prefix + key

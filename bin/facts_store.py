@@ -1,5 +1,5 @@
 """
-Facts: what Argus knows about the owner for the long term: where he lives and works, the people in his life, standing
+Facts: what Gus knows about the owner for the long term: where he lives and works, the people in his life, standing
 preferences. Unlike notes.md (freeform, dated lines) each fact is one structured entry that can be corrected or removed,
 and the whole set is pinned into the owner's system prompt so it never needs searching for.
 
@@ -11,7 +11,7 @@ subject:  what the fact is about ("home address", "Priya (sister)"). Saving the 
 
 data/facts.json is a list of entries, written under the same cross-process lock as the other state files.
 """
-import argus_common as common
+import gus_common as common
 import tool_api
 from tool_api import ToolError, next_id, now
 

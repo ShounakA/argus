@@ -1,5 +1,5 @@
 """
-Work items: the one place Argus keeps what it is doing for the owner, and what came of it.
+Work items: the one place Gus keeps what it is doing for the owner, and what came of it.
 
 A work item is a job. A reminder, a routine, something delegated to another agent, a thing to look into: each is an
 item with a goal, the context it came from (his words, kept verbatim), a status, a small `state` a routine can update
@@ -9,7 +9,7 @@ overwritten without a log line, so nothing is lost when a conversation is summar
     {id, title, goal, context, status, owner, due, next_step, result, state{}, log[], routine, digest, created, updated}
 
 status:  open | waiting (on someone or something) | snoozed | done | cancelled
-owner:   argus | user | peer:<name>
+owner:   gus | user | peer:<name>
 routine: the id of the schedule.json entry that fires this item (the schedule file is only the trigger table)
 
 data/work.json is a list of items. Every read-modify-write holds the same cross-process lock the other state files
@@ -21,7 +21,7 @@ import os
 import re
 import time
 
-import argus_common as common
+import gus_common as common
 import tool_api
 from tool_api import ToolError, next_id, now
 
@@ -40,13 +40,13 @@ def strip_legacy_mark(prompt):
 
 
 def actor(session_key):
-    """Who is acting, for the log: 'chat' (he is talking), 'routine s2', 'agent opencode', or 'argus'."""
+    """Who is acting, for the log: 'chat' (he is talking), 'routine s2', 'agent opencode', or 'gus'."""
     kind, _, rest = (session_key or "").partition(":")
     if kind == "schedule":
         return f"routine {rest}"
     if kind == "a2a":
         return f"agent {rest.split(':')[0]}"
-    return "chat" if kind in ("whatsapp", "imessage") else "argus"
+    return "chat" if kind in ("whatsapp", "imessage") else "gus"
 
 
 class WorkStore:
@@ -108,7 +108,7 @@ class WorkStore:
         return ("- " + " | ".join(bits))[:width]
 
     def index(self, limit=20, width=170):
-        """A few lines for the system prompt: what is open or waiting, so Argus knows without being asked."""
+        """A few lines for the system prompt: what is open or waiting, so Gus knows without being asked."""
         live = [i for i in self._read() if i.get("status") in ("open", "waiting")]
         lines = [self._line(i, width) for i in live[:limit]]
         if len(live) > limit:
@@ -118,7 +118,7 @@ class WorkStore:
     @staticmethod
     def _block(i, log_lines):
         """One open item in full: what it is for, where it stands, what he said, how it last went."""
-        head = f"### {i['id']} [{i['status']}] {i['title']}  (owner {i.get('owner', 'argus')}"
+        head = f"### {i['id']} [{i['status']}] {i['title']}  (owner {i.get('owner', 'gus')}"
         head += f", due {i['due'][:16].replace('T', ' ')})" if i.get("due") else ")"
         out = [head]
         if i.get("routine"):
@@ -175,8 +175,8 @@ class WorkStore:
                     raise ToolError(f"'status' must be one of {', '.join(STATUSES)}")
                 out[k] = v
             elif k == "owner":
-                if not (isinstance(v, str) and (v in ("argus", "user") or re.fullmatch(r"peer:[a-z0-9_-]{2,32}", v))):
-                    raise ToolError("'owner' must be argus, user or peer:<name>")
+                if not (isinstance(v, str) and (v in ("gus", "user") or re.fullmatch(r"peer:[a-z0-9_-]{2,32}", v))):
+                    raise ToolError("'owner' must be gus, user or peer:<name>")
                 out[k] = v
             elif k == "due":
                 if v and not common.is_iso(v):
@@ -194,21 +194,21 @@ class WorkStore:
                 raise ToolError(f"unknown field {k!r}")
         return out
 
-    def add(self, title, *, by="argus", **fields):
+    def add(self, title, *, by="gus", **fields):
         fields = self._clean({"title": title, **fields})
         if not fields.get("title"):
             raise ToolError("'title' is required")
         with self._locked() as items:
             stamp = now().isoformat(timespec="seconds")
             item = {"id": next_id(items, "w"), "title": "", "goal": "", "context": "", "status": "open",
-                    "owner": "argus", "due": None, "next_step": "", "result": "", "state": {}, "routine": None,
+                    "owner": "gus", "due": None, "next_step": "", "result": "", "state": {}, "routine": None,
                     "created": stamp, "updated": stamp, "log": []}
             item.update(fields)
             self._log(item, by, "created", item["title"])
             items.append(item)
             return json.loads(json.dumps(item))
 
-    def update(self, wid, *, by="argus", **fields):
+    def update(self, wid, *, by="gus", **fields):
         fields = self._clean(fields)
         if not fields:
             raise ToolError("nothing to change")
@@ -224,7 +224,7 @@ class WorkStore:
                 self._log(item, by, "update", "; ".join(changes))
             return json.loads(json.dumps(item))
 
-    def note(self, wid, text, *, by="argus", kind="note"):
+    def note(self, wid, text, *, by="gus", kind="note"):
         """Append to the log. `kind`: note | run | said (he said something about it) | delegated | result."""
         if not (isinstance(text, str) and text.strip()):
             raise ToolError("'text' is required")
@@ -269,7 +269,7 @@ class WorkStore:
                 stamp = t.get("created") or now().isoformat(timespec="seconds")
                 item = {"id": next_id(items, "w"), "title": (t.get("text") or "(untitled)")[:LIMITS["title"]], "goal": "",
                         "context": "", "status": t.get("status") if t.get("status") in STATUSES else "open",
-                        "owner": "argus", "due": t.get("due"), "next_step": "", "result": "", "state": {},
+                        "owner": "gus", "due": t.get("due"), "next_step": "", "result": "", "state": {},
                         "routine": None, "created": stamp, "updated": stamp, "legacy_id": t.get("id"), "log": []}
                 self._log(item, "migration", "created", f"imported from task {t.get('id')}")
                 item["updated"] = stamp
@@ -283,7 +283,7 @@ class WorkStore:
                 if item is None:   # a routine with no task of its own: give it an item
                     goal = strip_legacy_mark(e.get("prompt"))
                     item = {"id": next_id(items, "w"), "title": goal[:80] or f"routine {e.get('id')}", "goal": goal,
-                            "context": "", "status": "open", "owner": "argus", "due": None, "next_step": "",
+                            "context": "", "status": "open", "owner": "gus", "due": None, "next_step": "",
                             "result": "", "state": {}, "routine": None, "created": now().isoformat(timespec="seconds"),
                             "updated": now().isoformat(timespec="seconds"), "log": []}
                     self._log(item, "migration", "created", f"imported from routine {e.get('id')}")

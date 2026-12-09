@@ -26,7 +26,7 @@ def check(cond, what, got=""):
 
 
 def fresh(tools=None):
-    p = Paths(tempfile.mkdtemp(prefix="argus-test-"), tools=tools)
+    p = Paths(tempfile.mkdtemp(prefix="gus-test-"), tools=tools)
     os.makedirs(p.data)
     return p
 

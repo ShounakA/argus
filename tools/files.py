@@ -2,7 +2,7 @@
 Harness-only: in claude_cli mode Claude Code has its own Read/Write/Edit."""
 import os
 
-from argus_common import clip
+from gus_common import clip
 from policy import check_read, check_write
 from tool_api import S, ToolError, schema
 

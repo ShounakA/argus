@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.argus.a2a</string>
+  <string>com.gus.a2a</string>
   <key>ProgramArguments</key>
   <array>
     <string>/usr/bin/env</string>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MCP client: use the tools of other MCP servers as Argus tools (harness mode only).
+MCP client: use the tools of other MCP servers as Gus tools (harness mode only).
 
 Servers are listed in config.json (owner-only; the model cannot write config/):
 
@@ -18,7 +18,7 @@ How it stays safe (the model is never trusted to configure or to see secrets):
     and friends are not handed over. `env` adds plain values; `secret_env` ({"VAR": "<vault handle>"}) puts a saved
     login's secret into the child's environment only.
   - Tool results are labelled untrusted data. A tool is flagged "confirm first" unless the server marks it
-    readOnlyHint. Servers cannot ask Argus anything back: sampling, roots and elicitation are all refused.
+    readOnlyHint. Servers cannot ask Gus anything back: sampling, roots and elicitation are all refused.
   - Fast turns and a2a peers only get their own tool allowlists, so MCP tools are not in them unless you add the names.
 
 A remote server that wants OAuth: `"auth": "oauth"` (see mcp_oauth.py), then sign in once in Terminal with
@@ -45,11 +45,11 @@ from collections import deque
 from urllib.parse import urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import argus_vault  # noqa: E402
+import gus_vault  # noqa: E402
 import mcp_oauth  # noqa: E402
 import settings  # noqa: E402
 import tool_api  # noqa: E402
-from argus_common import clip  # noqa: E402
+from gus_common import clip  # noqa: E402
 from tool_api import ToolError  # noqa: E402
 
 PROTOCOL = "2025-06-18"
@@ -171,10 +171,10 @@ class StdioTransport:
         env.update(self.cfg.get("env") or {})
         for var, handle in (self.cfg.get("secret_env") or {}).items():
             try:
-                if not argus_vault.get_item(handle).get("agent_use"):
-                    raise McpError(f"login {handle} (for {var}) is not enabled for Argus")
-                _, secret = argus_vault.get_credentials(handle)
-            except argus_vault.VaultError as exc:
+                if not gus_vault.get_item(handle).get("agent_use"):
+                    raise McpError(f"login {handle} (for {var}) is not enabled for Gus")
+                _, secret = gus_vault.get_credentials(handle)
+            except gus_vault.VaultError as exc:
                 raise McpError(f"secret_env {var}: {exc}")
             env[var] = secret
             self.secrets.append(secret)
@@ -353,12 +353,12 @@ class HttpTransport:
             headers.append(f"Mcp-Session-Id: {self.session}")
         if self.handle:
             try:
-                status, text, got = argus_vault.request_ex(self.handle, self.url, "POST", headers, body, self.auth,
+                status, text, got = gus_vault.request_ex(self.handle, self.url, "POST", headers, body, self.auth,
                                                            capture=("mcp-session-id",))
-            except argus_vault.VaultError as exc:
+            except gus_vault.VaultError as exc:
                 raise McpError(str(exc))
             return status, text, got.get("mcp-session-id", "")
-        hdrs = {"User-Agent": "argus-mcp/1", **{h.split(":", 1)[0]: h.split(":", 1)[1].strip() for h in headers}}
+        hdrs = {"User-Agent": "gus-mcp/1", **{h.split(":", 1)[0]: h.split(":", 1)[1].strip() for h in headers}}
         if self.oauth:
             try:
                 hdrs["Authorization"] = "Bearer " + mcp_oauth.access_token(self.paths, self.name, self.force_refresh)
@@ -451,7 +451,7 @@ class Server:
         self.defaults = defaults
         self.fp = fingerprint(cfg, defaults)
         self.transport = None
-        self.tools = []          # [(tool dict, argus tool name)]
+        self.tools = []          # [(tool dict, gus tool name)]
         self.ready = False
         self.error = ""
         self.fails, self.next_try = 0, 0.0
@@ -484,7 +484,7 @@ class Server:
             try:
                 t.start()
                 res = t.request("initialize", {"protocolVersion": PROTOCOL, "capabilities": {},
-                                               "clientInfo": {"name": "argus", "version": "1"}}, timeout)
+                                               "clientInfo": {"name": "gus", "version": "1"}}, timeout)
                 v = res.get("protocolVersion")
                 t.protocol = v if isinstance(v, str) and v else PROTOCOL
                 t.notify("notifications/initialized", {})
@@ -570,7 +570,7 @@ class Server:
                 raise
 
 
-# --- turning MCP tools into Argus tools ---------------------------------------------------
+# --- turning MCP tools into Gus tools ---------------------------------------------------
 
 def _clean_schema(raw):
     sch = dict(raw) if isinstance(raw, dict) else {}
@@ -728,7 +728,7 @@ def manager(paths=None):
 
 
 def load_tools(log=print, paths=None):
-    """Argus tool entries for every configured MCP server. Cheap when nothing is configured."""
+    """Gus tool entries for every configured MCP server. Cheap when nothing is configured."""
     paths = paths or tool_api.PATHS
     config = settings.load(paths)
     if not isinstance(config.get("mcp"), dict) or not config["mcp"].get("servers"):

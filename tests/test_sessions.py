@@ -20,7 +20,7 @@ def check(cond, what, *detail):
     assert cond, (what,) + detail
 
 
-paths = Paths(tempfile.mkdtemp(prefix="argus-sessions-"))
+paths = Paths(tempfile.mkdtemp(prefix="gus-sessions-"))
 store = S.SessionStore(paths, log=lambda m: None)
 
 # which key is kept where
@@ -53,7 +53,7 @@ check([m["content"] for m in w if m["role"] == "user"] == ["one", "two", "[via i
 check("channel" in msgs[0], "wire does not change the stored messages")
 
 # migration of per-chat files from before
-paths2 = Paths(tempfile.mkdtemp(prefix="argus-sessions-"))
+paths2 = Paths(tempfile.mkdtemp(prefix="gus-sessions-"))
 os.makedirs(paths2.sessions)
 def put(name, msgs, summary, age):
     p = os.path.join(paths2.sessions, name)

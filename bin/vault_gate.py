@@ -5,7 +5,7 @@ Off by default (config vault_gate.enabled).
 
 vault-gate already does the secure part: it creates PENDING placeholder secrets in Bitwarden
 Secrets Manager, serves a one-time form over Tailscale HTTPS, writes what you type straight
-to Bitwarden with `bws`, and notifies you. Argus doesn't run its own page; it just:
+to Bitwarden with `bws`, and notifies you. Gus doesn't run its own page; it just:
 
   1. request_*()  -> runs vault-gate's cli.py, gets the one-time link to text you
   2. fetch_credentials() -> later reads the saved values back from Bitwarden (inside the gateway
@@ -42,7 +42,7 @@ def _cfg():
         "dir": os.path.expanduser(cfg.get("dir", "")),
         "bws": os.path.expanduser(cfg.get("bws_bin", "bws")),
         "env_file": os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                 os.path.expanduser(cfg.get("env_file") or "config/argus.env")),
+                                 os.path.expanduser(cfg.get("env_file") or "config/gus.env")),
         "project_id": (cfg.get("project_id") or "").strip(),
     }
 
@@ -176,7 +176,7 @@ def get_named(keys):
 
 
 def fetch_credentials(meta):
-    """(identifier, secret) for an Argus index entry sourced from vault-gate."""
+    """(identifier, secret) for a Gus index entry sourced from vault-gate."""
     ids = meta["secret_ids"]
     if "token" in ids:
         secret, ident = get_value(ids["token"]), ""

@@ -1,19 +1,19 @@
 # Architecture
 
-How Argus is put together, and how one message travels through it. The diagrams are Mermaid; GitHub, VS Code and most
+How Gus is put together, and how one message travels through it. The diagrams are Mermaid; GitHub, VS Code and most
 Markdown viewers render them. Model names are the defaults in `config/config.example.json`.
 
 ## The pieces
 
 | Piece | Runs as | What it does |
 |---|---|---|
-| `bin/daemon.py` | launchd `com.argus.daemon` | One `Daemon` object (paths, config, channel cursors, channels, A2A store, `run_turn`) whose loop polls channels, A2A and the schedule and runs turns. |
-| `whatsapp/bridge.js` | launchd `com.argus.wabridge` | A Baileys WhatsApp connection (its own linked device). Writes `data/wa_inbox.jsonl`; `POST /send` and `/react` on `127.0.0.1:7890`. |
-| `bin/a2a_server.py` | launchd `com.argus.a2a` | The A2A listener on `127.0.0.1:7891`. Authenticates and queues messages from other agents. |
-| `bin/argus_browser.py`, `browser/` | spawned on demand | Argus's own Chromium, plus a live view you can open from your phone. |
+| `bin/daemon.py` | launchd `com.gus.daemon` | One `Daemon` object (paths, config, channel cursors, channels, A2A store, `run_turn`) whose loop polls channels, A2A and the schedule and runs turns. |
+| `whatsapp/bridge.js` | launchd `com.gus.wabridge` | A Baileys WhatsApp connection (its own linked device). Writes `data/wa_inbox.jsonl`; `POST /send` and `/react` on `127.0.0.1:7890`. |
+| `bin/a2a_server.py` | launchd `com.gus.a2a` | The A2A listener on `127.0.0.1:7891`. Authenticates and queues messages from other agents. |
+| `bin/gus_browser.py`, `browser/` | spawned on demand | Gus's own Chromium, plus a live view you can open from your phone. |
 | `bin/sessions.py`, `bin/compaction.py`, `bin/recall.py` | used by the harness | The one conversation, how old messages are folded away, and `memory_search`. See [context-design.md](context-design.md). |
 | `bin/usage.py` | run by you in Terminal | The cost report over `data/usage.jsonl`: by work item, day, model, purpose or session. |
-| `bin/argus_mcp.py` | spawned by `claude -p` | A small MCP shim over the same tools, for the older `claude -p` mode only. |
+| `bin/gus_mcp.py` | spawned by `claude -p` | A small MCP shim over the same tools, for the older `claude -p` mode only. |
 | `bin/mcp_client.py` | inside the daemon | The other direction: connects to the MCP servers in `config.json` (local stdio processes it keeps running, or remote HTTP ones through the vault) and turns their tools into `mcp_<server>_<tool>`. Servers connect in the background, so a slow or dead one never stalls a turn. |
 
 ## Modules
@@ -23,7 +23,7 @@ flowchart LR
     subgraph entry [Entry points]
         daemon[daemon.py: Daemon]
         a2a_server[a2a_server.py]
-        mcp[argus_mcp.py]
+        mcp[gus_mcp.py]
         usage_cli[usage.py: report]
     end
 
@@ -55,12 +55,12 @@ flowchart LR
     subgraph base [Shared base]
         tool_api[tool_api.py: Ctx, Paths, ToolError]
         policy[policy.py: what the model may touch]
-        common[argus_common.py: locks, JSON, clip]
+        common[gus_common.py: locks, JSON, clip]
         settings[settings.py: the config loader]
     end
 
     subgraph secrets [Secrets]
-        vault[argus_vault.py]
+        vault[gus_vault.py]
         gate[vault_gate.py]
         bws[bws_secrets.py]
     end
@@ -129,11 +129,11 @@ Rules the layout follows:
 - **`config/config.json` is read in one place**, `settings.py`, which also flags keys nobody reads.
 - **Anything that talks to the outside world is passed in**: channels take their transport, the harness takes a model
   client and a tool registry. Production uses the defaults; tests pass fakes.
-- **What Argus is doing lives in work items, not in the conversation.** A conversation is summarised and trimmed; a work
+- **What Gus is doing lives in work items, not in the conversation.** A conversation is summarised and trimmed; a work
   item (`work_store.py`) keeps the goal, the context, saved state and an append-only log. Routines read their item
   every run. See [work-items.md](work-items.md).
 - **Every model call is recorded** (`usage.py`), with the work items it belonged to.
-- **Secrets never reach the model.** Tools that need a credential call `argus_vault.request`, which adds it itself.
+- **Secrets never reach the model.** Tools that need a credential call `gus_vault.request`, which adds it itself.
 
 ## The daemon loop
 
@@ -197,7 +197,7 @@ flowchart TD
 `Daemon.run_turn` writes `data/.turn.json` (who started this turn: you, a schedule, or a peer), then runs the custom harness
 (`"harness": "custom"`, the default) or `claude -p` through `claude_cli.py`. Both return a `Reply(text, ok, silent)`.
 
-Anything Argus sends on its own (a routine's check-in, a note about an agent) goes through `Daemon.deliver` /
+Anything Gus sends on its own (a routine's check-in, a note about an agent) goes through `Daemon.deliver` /
 `notify_owner` with a `source`, and is also written into the chat's conversation (`Harness.record_outbound`), so your
 reply to it has the message it answers.
 
@@ -288,7 +288,7 @@ runs between model calls inside a long task, so the task is not cut off; an erro
 drops only the half-finished turn.
 
 Fail-closed rules in triage: any error, an unanswered question or a low confidence goes to `main`; an `ack` is turned
-into `main` if Argus's last message ended with `?` (the new text may be the answer).
+into `main` if Gus's last message ended with `?` (the new text may be the answer).
 
 ### Model slots
 
@@ -332,7 +332,7 @@ sequenceDiagram
     Note over Work,Sess: a long conversation is compacted: w1 stays pinned in full, its older talk becomes its digest, the rest goes to archive/
 ```
 
-Why it is built this way: a conversation gets summarised and trimmed, so anything Argus must still know next week lives
+Why it is built this way: a conversation gets summarised and trimmed, so anything Gus must still know next week lives
 in a work item, which a scheduled run reads every time. `schedule.json` is only the trigger table. The design, field
 by field, and how cost is attributed are in [work-items.md](work-items.md).
 
@@ -358,12 +358,12 @@ this are in [context-design.md](context-design.md).
 | `data/sessions/<key>.json` | A routine's (`schedule_<id>`) or an untrusted peer's (`a2a_<peer>_<ctx>`) own history | harness |
 | `data/memory.db` | The search index behind `memory_search`: derived, safe to delete, rebuilt on the next search | tools/memory.py |
 | `data/usage.jsonl` | One line per model call: model, tokens, cached tokens, cost, purpose, session, work items. Report with `bin/usage.py` | harness |
-| `data/archive/<key>.jsonl` | Messages dropped by compaction, kept verbatim (a summary is a view, not the only copy). Searchable with `memory_search`; not writable by Argus | compaction |
+| `data/archive/<key>.jsonl` | Messages dropped by compaction, kept verbatim (a summary is a view, not the only copy). Searchable with `memory_search`; not writable by Gus | compaction |
 | `data/state.json` | Channel cursors (`wa_offset`, seen ids, iMessage row ids), `last_session` per channel, and `claude -p` session ids | daemon |
 | `data/work.json` | Work items: goal, context, state, status, append-only log ([work-items.md](work-items.md)) | work tools, daemon |
 | `data/schedule.json` | The trigger table: when, chat, and the work item each entry belongs to | schedule tools, daemon |
 | `data/tasks.json` | Legacy: imported into `work.json` once, then unused | (old tools) |
-| `data/notes.md` | Durable notes Argus keeps about you | `note_append` |
+| `data/notes.md` | Durable notes Gus keeps about you | `note_append` |
 | `data/facts.json` | Long-term facts about you (home, work, people, places, preferences), pinned into your own prompt and never shown to peer agents | `fact_save`, `fact_forget`, `fact_list` |
 | `data/a2a_tasks.json` | Queue of messages from other agents | a2a listener, daemon |
 | `data/wa_inbox.jsonl` | Incoming WhatsApp messages | WhatsApp bridge |
@@ -372,5 +372,5 @@ this are in [context-design.md](context-design.md).
 | `data/browser-viewer/` | The browser profile | browser |
 | `data/.turn.json`, `data/.lock` | Who started the current turn; the cross-process file lock | daemon, `locked_json` |
 
-All JSON read-modify-write goes through `argus_common.locked_json`, which holds `data/.lock` and saves only when the
+All JSON read-modify-write goes through `gus_common.locked_json`, which holds `data/.lock` and saves only when the
 data changed. The model can't write any of these directly (see `policy.py`); it uses the typed tools.

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Bitwarden Secrets Manager (`bws` CLI) integration for Argus.
+Bitwarden Secrets Manager (`bws` CLI) integration for Gus.
 
 Pulls the secrets in one BSM project and hands them to the `claude` subprocess
 environment, so API keys need not sit in plaintext in config files.
 
-- One bootstrap secret: BWS_ACCESS_TOKEN (machine-account token) in config/argus.env.
+- One bootstrap secret: BWS_ACCESS_TOKEN (machine-account token) in config/gus.env.
 - One `bws secret list` call per cache_ttl_seconds, cached in memory only
   (nothing is written to disk).
-- Failures NEVER block Argus: it logs and carries on without the secrets.
+- Failures NEVER block Gus: it logs and carries on without the secrets.
 - The token is never injected into the claude subprocess (see strip_bootstrap_token).
 
 CLI (prints names only, never values):
@@ -56,7 +56,7 @@ _ERROR_RULES = (
 
 AUTH_HINT = ("Bitwarden rejected the machine-account access token (BWS_ACCESS_TOKEN) — it was "
              "likely revoked, expired, or belongs to another region. Create a new token "
-             "(Secrets Manager → Machine accounts → Access tokens), update config/argus.env, "
+             "(Secrets Manager → Machine accounts → Access tokens), update config/gus.env, "
              "and check bitwarden.server_url for EU/self-hosted.")
 
 
@@ -135,7 +135,7 @@ def _summarize_stderr(raw):
 
 def _run_bws_list(bws, access_token, project_id, server_url):
     # `--` so the project id can never be read as a flag. Minimal env: the child gets
-    # the token (and server URL), never Argus's other credentials.
+    # the token (and server URL), never Gus's other credentials.
     cmd = [bws, "secret", "list", "--output", "json", "--", project_id]
     env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "BWS_CONFIG_FILE", "BWS_PROFILE")
            if k in os.environ}
@@ -239,7 +239,7 @@ class SecretProvider:
         token = os.environ.get(TOKEN_ENV, "").strip()
         try:
             secrets, warnings = fetch_secrets(cfg, token)
-        except Exception as exc:  # never block Argus
+        except Exception as exc:  # never block Gus
             msg = str(exc)
             kind = classify_error(msg)
             self._last_error = msg
@@ -281,7 +281,7 @@ def _cli(argv):
         print("usage: bws_secrets.py [status|sync]")
         return 2
     print(f"enabled:      {bool(cfg.get('enabled'))}")
-    print(f"token set:    {bool(os.environ.get(TOKEN_ENV, '').strip())}  ({TOKEN_ENV} in config/argus.env)")
+    print(f"token set:    {bool(os.environ.get(TOKEN_ENV, '').strip())}  ({TOKEN_ENV} in config/gus.env)")
     print(f"project_id:   {cfg.get('project_id') or '(unset)'}")
     print(f"server_url:   {cfg.get('server_url') or '(default: US cloud)'}")
     print(f"only:         {cfg.get('only') or '(all non-denied)'}")

@@ -15,7 +15,7 @@ def mcp_status(args, ctx):
 
 SURFACE = "harness"
 TOOLS = {
-    "mcp_status": (mcp_status, "List the MCP servers Argus is configured for: connected or failed, how many tools each has, "
+    "mcp_status": (mcp_status, "List the MCP servers Gus is configured for: connected or failed, how many tools each has, "
                    "and the reason when one is down. Use it when an mcp_* tool you expected is missing.",
                    schema({})),
 }

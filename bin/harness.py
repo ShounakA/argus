@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Argus harness — our own agent loop on OpenRouter (OpenAI-compatible chat completions with tool calling), used
+Gus harness — our own agent loop on OpenRouter (OpenAI-compatible chat completions with tool calling), used
 instead of shelling out to `claude -p` when config.json has "harness": "custom".
 
 Model slots (config.json -> openrouter.models):
@@ -21,7 +21,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import argus_common as common  # noqa: E402
+import gus_common as common  # noqa: E402
 import llm  # noqa: E402
 import settings  # noqa: E402
 import toolkit  # noqa: E402
@@ -155,7 +155,7 @@ class Harness:
 
     # --- the loop ---
     def work_index(self, limits=None, trust="owner"):
-        """Open and waiting work, so Argus knows what is in flight without being asked: in full while it fits the pinned
+        """Open and waiting work, so Gus knows what is in flight without being asked: in full while it fits the pinned
         share of the context, a line each after that (work_get fetches the rest). Never summarised while it is open."""
         limits = limits or settings.context({})
         if trust == "untrusted":   # another agent's turn is told what exists (as work_list would), never the goals or context
@@ -169,7 +169,7 @@ class Harness:
                 "any shown as a line)\n" + text)
 
     def facts_index(self, trust="owner"):
-        """What Argus knows about him long-term (home, work, people...). Owner turns only: a peer agent is never told."""
+        """What Gus knows about him long-term (home, work, people...). Owner turns only: a peer agent is never told."""
         if trust != "owner":
             return ""
         text = FactStore(self.paths).pinned()
@@ -229,7 +229,7 @@ class Harness:
                 usage.clear()  # last_usage merges, so a reply without a cost must not inherit the previous call's
                 msg = self.client.chat(cfg, model, [{"role": "system", "content": self.system_prompt(s, skills, limits, trust)}]
                                        + wire(s["messages"]), tools=tool_defs, last_usage=usage,
-                                       session_id=f"argus:{storage_key(session_key, self.sessions.trusted)}")
+                                       session_id=f"gus:{storage_key(session_key, self.sessions.trusted)}")
                 spend.append(usage_log.call_record("turn", model, usage))
                 cost += float(usage.get("cost") or 0)
                 cached += int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)

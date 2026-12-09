@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Argus installer. Non-interactive and safe to re-run. It never asks a question and never overwrites your
-# config/config.json or config/argus.env. See INSTALL.md.
+# Gus installer. Non-interactive and safe to re-run. It never asks a question and never overwrites your
+# config/config.json or config/gus.env. See INSTALL.md.
 #
 #   ./install.sh            install everything, start the background services if the config is ready
 #                           (launchd on macOS, systemd --user on Linux and WSL2)
@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAUNCH_AGENTS="$HOME/Library/LaunchAgents"
 SYSTEMD_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 OS="$(uname -s)"
-SERVICES="com.argus.daemon com.argus.wabridge com.argus.a2a"
+SERVICES="com.gus.daemon com.gus.wabridge com.gus.a2a"
 CHECK_ONLY=0
 [ "${1:-}" = "--check" ] && CHECK_ONLY=1
 
@@ -28,7 +28,7 @@ case "$OS" in
   Darwin) PKG_HINT="brew install" ;;
   Linux)  PKG_HINT="apt install (or your distro's equivalent)"
           command -v systemctl >/dev/null 2>&1 || warn "systemctl not found: services can't be installed; you will have to run the three processes yourself (INSTALL.md, 'No systemd')"
-          command -v bwrap >/dev/null 2>&1 || warn "bubblewrap (bwrap) not found: Argus's bash tool will stay disabled. Install it (apt install bubblewrap) to enable it."
+          command -v bwrap >/dev/null 2>&1 || warn "bubblewrap (bwrap) not found: Gus's bash tool will stay disabled. Install it (apt install bubblewrap) to enable it."
           command -v curl >/dev/null 2>&1 || warn "curl not found: saved-login requests (vault_request) need it" ;;
   *)      fail "unsupported OS '$OS'. Use macOS, Linux, or Windows through WSL2 (see INSTALL.md)" ;;
 esac
@@ -62,11 +62,11 @@ if [ ! -f "$ROOT/config/config.json" ]; then
   cp "$ROOT/config/config.example.json" "$ROOT/config/config.json"
 fi
 
-if [ ! -f "$ROOT/config/argus.env" ]; then
-  say "Creating config/argus.env (empty template, mode 600)"
-  ( umask 077; printf '%s\n' "OPENROUTER_API_KEY=" > "$ROOT/config/argus.env" )
+if [ ! -f "$ROOT/config/gus.env" ]; then
+  say "Creating config/gus.env (empty template, mode 600)"
+  ( umask 077; printf '%s\n' "OPENROUTER_API_KEY=" > "$ROOT/config/gus.env" )
 fi
-chmod 600 "$ROOT/config/argus.env"
+chmod 600 "$ROOT/config/gus.env"
 
 # ---- dependencies ------------------------------------------------------------------------------------------
 say "Installing npm dependencies for the WhatsApp bridge"
@@ -94,10 +94,10 @@ owner = cfg.get("owner", {})
 real = lambda xs: [x for x in xs if "5555550100" not in x]
 if not real(owner.get("whatsapp_jids", [])) and not real(owner.get("imessage_handles", [])):
     problems.append("config/config.json: owner.whatsapp_jids / owner.imessage_handles are still the placeholder")
-env = (root / "config/argus.env").read_text() if (root / "config/argus.env").exists() else ""
+env = (root / "config/gus.env").read_text() if (root / "config/gus.env").exists() else ""
 if not any(l.startswith("OPENROUTER_API_KEY=") and l.split("=", 1)[1].strip() for l in env.splitlines()):
     if cfg.get("harness", "custom") == "custom":
-        problems.append("config/argus.env: OPENROUTER_API_KEY is empty")
+        problems.append("config/gus.env: OPENROUTER_API_KEY is empty")
 for p in problems:
     print("NOT READY: " + p, file=sys.stderr)
 sys.exit(1 if problems else 0)
@@ -116,16 +116,16 @@ if [ "$OS" = "Darwin" ]; then
     launchctl bootout "gui/$(id -u)/$1" 2>/dev/null || true
     launchctl bootstrap "gui/$(id -u)" "$LAUNCH_AGENTS/$1.plist"
   }
-  STATUS_CMD="launchctl list | grep argus"
+  STATUS_CMD="launchctl list | grep gus"
 elif command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
   say "Writing systemd user units"
   mkdir -p "$SYSTEMD_DIR"
   for name in $SERVICES; do render "$ROOT/config/systemd/$name.service" "$SYSTEMD_DIR/$name.service"; done
   systemctl --user daemon-reload
   load() { systemctl --user enable "$1.service" >/dev/null 2>&1 || true; systemctl --user restart "$1.service"; }
-  STATUS_CMD="systemctl --user status 'com.argus.*'"
+  STATUS_CMD="systemctl --user status 'com.gus.*'"
   # Without linger the services stop when you log out (and never start at boot on a headless box).
-  loginctl enable-linger "$USER" 2>/dev/null || warn "could not enable linger: run 'sudo loginctl enable-linger $USER' so Argus survives logout"
+  loginctl enable-linger "$USER" 2>/dev/null || warn "could not enable linger: run 'sudo loginctl enable-linger $USER' so Gus survives logout"
 else
   warn "no systemd user session (on WSL2, enable it: INSTALL.md, 'No systemd'). Nothing was started."
   echo "    Run these in three terminals/tmux panes instead:" >&2
@@ -137,7 +137,7 @@ fi
 
 # The WhatsApp bridge always starts: you must link it and text it once before your WhatsApp id is known.
 say "Starting the WhatsApp bridge"
-load com.argus.wabridge
+load com.gus.wabridge
 
 if [ "$READY" = 0 ]; then
   say "Bridge running. Daemon and A2A listener NOT started: fix the NOT READY items above, then run ./install.sh again."
@@ -146,8 +146,8 @@ if [ "$READY" = 0 ]; then
 fi
 
 say "Starting the daemon and A2A listener"
-load com.argus.daemon
-load com.argus.a2a
+load com.gus.daemon
+load com.gus.a2a
 
 say "Done."
 echo "    $STATUS_CMD"

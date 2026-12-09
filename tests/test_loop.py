@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import harness as h
 
 from tool_api import Paths
-PATHS = Paths(tempfile.mkdtemp(prefix="argus-test-"))  # sessions and task files go here, never into the live data/
+PATHS = Paths(tempfile.mkdtemp(prefix="gus-test-"))  # sessions and task files go here, never into the live data/
 
 CALLS = []; DEC = []; TRIAGE = {"route": "main"}
 class H(BaseHTTPRequestHandler):
@@ -44,7 +44,7 @@ class H(BaseHTTPRequestHandler):
                        "function": {"name": "current_time", "arguments": "{}"}}]}
             elif last["role"] == "user" and "research" in last["content"]:
                 out = {"role": "assistant", "content": "", "tool_calls": [
-                  {"id": "c1", "type": "function", "function": {"name": "bash", "arguments": json.dumps({"command": "echo hello-from-sandbox; cat config/argus.env"})}},
+                  {"id": "c1", "type": "function", "function": {"name": "bash", "arguments": json.dumps({"command": "echo hello-from-sandbox; cat config/gus.env"})}},
                   {"id": "c2", "type": "function", "function": {"name": "web_fetch", "arguments": json.dumps({"url": "https://example.com"})}},
                   {"id": "c3", "type": "function", "function": {"name": "work_list", "arguments": "{bad json"}}]}
             elif last["role"] == "tool":
@@ -116,7 +116,7 @@ CALLS.clear(); DEC.clear(); hx.run("hi", "a2a:peer:1", cfg); assert not DEC, "a 
 print("logs:", *logs[-6:], sep="\n  ")
 # caching request shape: anthropic gets cache_control + session_id; non-anthropic (fast) does not
 CALLS.clear(); TRIAGE.clear(); TRIAGE["route"] = "main"; go("what is up", "test:z")
-m = CALLS[0]; assert m["cache_control"] == {"type": "ephemeral"} and m["session_id"] == "argus:test:z", m.keys()
+m = CALLS[0]; assert m["cache_control"] == {"type": "ephemeral"} and m["session_id"] == "gus:test:z", m.keys()
 TRIAGE["route"] = "fast"; go("what time is it", "test:z"); assert all("cache_control" not in c for c in CALLS)
 go("what is up2", "test:z", cache_ttl="1h", triage=False); assert CALLS[0]["cache_control"]["ttl"] == "1h"
 go("what is up3", "test:z", cache=False, triage=False); assert "cache_control" not in CALLS[0]

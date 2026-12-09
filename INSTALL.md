@@ -1,10 +1,10 @@
-# Installing Argus (instructions for an AI agent)
+# Installing Gus (instructions for an AI agent)
 
-You are an AI coding agent helping a human install Argus from a fresh clone. Follow the steps in order. Each step
+You are an AI coding agent helping a human install Gus from a fresh clone. Follow the steps in order. Each step
 has a **check**; do not move on until it passes. Steps marked **HUMAN** need the person (an account, a key, a phone
 scan, a text from their phone), so stop, tell them exactly what to do, and wait.
 
-**What Argus is.** A personal assistant that runs as background services on the person's own computer and talks to
+**What Gus is.** A personal assistant that runs as background services on the person's own computer and talks to
 them by text message over WhatsApp and/or iMessage. One incoming text is one turn: a model (through OpenRouter) reads
 it, uses tools (web, files, reminders, optionally Gmail, Calendar, a browser, saved logins), and texts back. Three
 services make it up:
@@ -13,7 +13,7 @@ services make it up:
 |---|---|
 | `wabridge` | The **WhatsApp connector** (`whatsapp/bridge.js`, Node). It logs in as a *linked device* on the person's own WhatsApp (like WhatsApp Web), receives their texts and sends replies. No Meta/WhatsApp API key or business account is involved. |
 | `daemon` | The brain (`bin/daemon.py`, Python). Reads texts, runs the model and tools, sends the reply. |
-| `a2a` | Optional listener (`bin/a2a_server.py`) so other AI agents can message Argus. Safe to leave running; localhost only. |
+| `a2a` | Optional listener (`bin/a2a_server.py`) so other AI agents can message Gus. Safe to leave running; localhost only. |
 
 Everything lives in this folder; nothing is installed system-wide. No personal data ships in the repo: the person's
 keys, WhatsApp session, owner id, and chat history are created on their machine and gitignored.
@@ -27,12 +27,12 @@ Minimum viable install = steps 0 to 6. Secrets (step 7) and the rest are optiona
 ## Rules while installing
 
 - Run everything from the repository root.
-- **Never print, log, echo or commit the contents of `config/argus.env`.** To check a key is set, test that the line
-  has a value (`grep -q '^OPENROUTER_API_KEY=.\+' config/argus.env`), don't `cat` the file.
-- Never ask the human to paste a key into chat if you can have them edit `config/argus.env` themselves.
-- `config/config.json`, `config/argus.env`, `data/`, `logs/` and `whatsapp/auth/` are personal and gitignored.
+- **Never print, log, echo or commit the contents of `config/gus.env`.** To check a key is set, test that the line
+  has a value (`grep -q '^OPENROUTER_API_KEY=.\+' config/gus.env`), don't `cat` the file.
+- Never ask the human to paste a key into chat if you can have them edit `config/gus.env` themselves.
+- `config/config.json`, `config/gus.env`, `data/`, `logs/` and `whatsapp/auth/` are personal and gitignored.
   Don't `git add -f` them.
-- `./install.sh` is non-interactive and safe to re-run. It never overwrites an existing `config.json` or `argus.env`.
+- `./install.sh` is non-interactive and safe to re-run. It never overwrites an existing `config.json` or `gus.env`.
 
 ## 0. Platform and prerequisites
 
@@ -44,7 +44,7 @@ Everything below then runs **inside the Ubuntu shell**, not in PowerShell. In an
 wsl --install -d Ubuntu
 ```
 
-Reboot if asked and finish creating the Linux user. Then, inside Ubuntu, turn on systemd (Argus runs as systemd
+Reboot if asked and finish creating the Linux user. Then, inside Ubuntu, turn on systemd (Gus runs as systemd
 user services):
 
 ```
@@ -52,8 +52,8 @@ printf '[boot]\nsystemd=true\n' | sudo tee /etc/wsl.conf
 ```
 
 and from PowerShell run `wsl --shutdown`, then reopen Ubuntu. **Check:** `systemctl --user show-environment` prints
-variables instead of an error. Clone the repo inside the Linux filesystem (`~/argus`), not under `/mnt/c`.
-WSL2 stops when no Ubuntu window is open unless something keeps it alive; tell the person Argus only answers while
+variables instead of an error. Clone the repo inside the Linux filesystem (`~/gus`), not under `/mnt/c`.
+WSL2 stops when no Ubuntu window is open unless something keeps it alive; tell the person Gus only answers while
 WSL is running (a Windows Task Scheduler entry running `wsl -d Ubuntu sleep infinity` at logon keeps it up).
 
 ### Everyone
@@ -74,7 +74,7 @@ WSL is running (a Windows Task Scheduler entry running `wsl -d Ubuntu sleep infi
 Get the code, then run the preflight (it changes nothing):
 
 ```
-git clone <repo-url> argus && cd argus
+git clone <repo-url> gus && cd gus
 ./install.sh --check
 ```
 
@@ -86,7 +86,7 @@ If it prints `MISSING: ...`, install that and run it again. `WARN:` lines are op
 ./install.sh
 ```
 
-It will: create `config/config.json` from the example, create an empty `config/argus.env` (mode 600), run
+It will: create `config/config.json` from the example, create an empty `config/gus.env` (mode 600), run
 `npm install` for the WhatsApp connector, create `.venv` with `aiohttp` for the browser tools, write the service
 definitions (launchd plists on macOS, systemd user units on Linux/WSL), and start the WhatsApp connector.
 
@@ -97,11 +97,11 @@ filling in (expected on a first run) or there is no systemd; `1` a prerequisite 
 
 | | macOS | Linux / WSL2 |
 |---|---|---|
-| status | `launchctl list \| grep argus` | `systemctl --user status 'com.argus.*'` |
-| restart daemon | `launchctl kickstart -k gui/$(id -u)/com.argus.daemon` | `systemctl --user restart com.argus.daemon` |
-| restart WhatsApp | `launchctl kickstart -k gui/$(id -u)/com.argus.wabridge` | `systemctl --user restart com.argus.wabridge` |
+| status | `launchctl list \| grep gus` | `systemctl --user status 'com.gus.*'` |
+| restart daemon | `launchctl kickstart -k gui/$(id -u)/com.gus.daemon` | `systemctl --user restart com.gus.daemon` |
+| restart WhatsApp | `launchctl kickstart -k gui/$(id -u)/com.gus.wabridge` | `systemctl --user restart com.gus.wabridge` |
 
-**Check:** the status command shows `com.argus.wabridge` running (macOS: a PID in the first column).
+**Check:** the status command shows `com.gus.wabridge` running (macOS: a PID in the first column).
 
 **No systemd** (a Linux box or WSL without it): the installer prints three commands instead and exits 2. Run them
 in three terminals or `tmux` panes (`node whatsapp/bridge.js` from `whatsapp/`, `python3 bin/daemon.py`,
@@ -109,16 +109,16 @@ in three terminals or `tmux` panes (`node whatsapp/bridge.js` from `whatsapp/`, 
 
 ## 2. Add the model key (HUMAN)
 
-Ask the person to open `config/argus.env` in an editor and set one line, with no quotes:
+Ask the person to open `config/gus.env` in an editor and set one line, with no quotes:
 
 ```
 OPENROUTER_API_KEY=sk-or-...
 ```
 
-**Check (without showing the key):** `grep -q '^OPENROUTER_API_KEY=.\+' config/argus.env && echo set`
+**Check (without showing the key):** `grep -q '^OPENROUTER_API_KEY=.\+' config/gus.env && echo set`
 
 Optional: to run on a Claude subscription through `claude -p` instead of OpenRouter, set `"harness": "claude"` in
-`config/config.json` and add `CLAUDE_CODE_OAUTH_TOKEN=` to `argus.env` (made with `claude setup-token`). Skip this
+`config/config.json` and add `CLAUDE_CODE_OAUTH_TOKEN=` to `gus.env` (made with `claude setup-token`). Skip this
 unless the person asks. Cost per text is logged in `logs/daemon.log`; `python3 bin/usage.py` summarizes spend.
 
 ## 3. Link the WhatsApp connector (HUMAN)
@@ -141,14 +141,14 @@ control port is `127.0.0.1:7890` (`curl -s http://127.0.0.1:7890/health`).
 If the QR expired, restart the WhatsApp service (service commands above) for a new one. If linking keeps failing,
 delete `whatsapp/auth/` and restart it to link from scratch.
 
-## 4. Set the owner (who Argus will answer)
+## 4. Set the owner (who Gus will answer)
 
 Only messages from the owner get a reply; everything else is ignored. This is the main safety control, so don't skip it.
 
 Edit `config/config.json`. Replace the placeholder values under `owner`:
 
 - `owner.whatsapp_jids`: **both** values from the `ownJid` / `ownLid` log line in step 3, e.g.
-  `["14155551212@s.whatsapp.net", "123456789@lid"]`. The first is where Argus sends its own notes and reminders.
+  `["14155551212@s.whatsapp.net", "123456789@lid"]`. The first is where Gus sends its own notes and reminders.
 - `owner.imessage_handles` (iMessage, macOS only): the person's number or Apple ID, as in `imsg chats --json`
   (field `identifier`), e.g. `["+14155551212"]`.
 
@@ -175,7 +175,7 @@ It now passes the readiness check (real owner, key set), so it starts the `daemo
 
 ## 6. Test it end to end (HUMAN)
 
-Tell the person to send **"ping"** to Argus from their phone. For WhatsApp that means messaging themselves (the
+Tell the person to send **"ping"** to Gus from their phone. For WhatsApp that means messaging themselves (the
 "Message yourself" chat); for iMessage, text the Mac's account.
 
 **Pass:** the message gets a 👀 reaction, then a short reply, then ✅. `tail -n 20 logs/daemon.log` shows a line like
@@ -183,13 +183,13 @@ Tell the person to send **"ping"** to Argus from their phone. For WhatsApp that 
 
 ## 7. Secrets and saved logins (optional)
 
-Argus never needs a password in chat and the model never sees one. Anything secret is stored outside the model's
+Gus never needs a password in chat and the model never sees one. Anything secret is stored outside the model's
 reach and injected by the program at request time. Nothing here is required for a working assistant. If the person
-wants Argus to use secrets, there are exactly two supported kinds of store. Ask which they want:
+wants Gus to use secrets, there are exactly two supported kinds of store. Ask which they want:
 
 | Store | Needed for | Install |
 |---|---|---|
-| **Local store** (built in: macOS Keychain; on Linux/WSL a mode-600 file under `data/vault/`, or libsecret if `ARGUS_VAULT_BACKEND=secret-tool`) | logins and API tokens Argus uses on the person's behalf (`vault_request`, the browser sign-in) | nothing |
+| **Local store** (built in: macOS Keychain; on Linux/WSL a mode-600 file under `data/vault/`, or libsecret if `GUS_VAULT_BACKEND=secret-tool`) | logins and API tokens Gus uses on the person's behalf (`vault_request`, the browser sign-in) | nothing |
 | **Bitwarden Secrets Manager** (`bws`) | Google (Gmail/Calendar/Drive) access, and any secret kept in Bitwarden instead of the local store | `bws` CLI + a machine account token |
 
 No other secret manager (1Password, etc.) is supported. If the person only uses another one, use the local store.
@@ -197,13 +197,13 @@ No other secret manager (1Password, etc.) is supported. If the person only uses 
 ### 7a. Local logins (no setup)
 
 ```
-python3 bin/argus_vault.py add                    # interactive, masked prompt: HUMAN types the secret
-python3 bin/argus_vault.py list                   # metadata only, never secrets
-python3 bin/argus_vault.py agent <handle> on      # a login is off-limits to Argus until this is set
+python3 bin/gus_vault.py add                    # interactive, masked prompt: HUMAN types the secret
+python3 bin/gus_vault.py list                   # metadata only, never secrets
+python3 bin/gus_vault.py agent <handle> on      # a login is off-limits to Gus until this is set
 ```
 
 **HUMAN** step: the person must type the password or token themselves; never accept it in chat or put it on a
-command line. **Check:** `python3 bin/argus_vault.py list` shows the handle with `agent_use` true.
+command line. **Check:** `python3 bin/gus_vault.py list` shows the handle with `agent_use` true.
 
 ### 7b. Bitwarden Secrets Manager (needed for Google)
 
@@ -214,8 +214,8 @@ unless the person wants Google access or wants secrets in Bitwarden.
    PATH). **Check:** `command -v bws`.
 2. **HUMAN:** in the Bitwarden web app, enable Secrets Manager, create a **project**, then a **machine account** with
    *read and write* access to that project, then an **access token** for it. (Copy the project's UUID too.)
-3. **HUMAN:** have them add one line to `config/argus.env`, no quotes: `BWS_ACCESS_TOKEN=0.xxxx...`
-   **Check:** `grep -q '^BWS_ACCESS_TOKEN=.\+' config/argus.env && echo set`
+3. **HUMAN:** have them add one line to `config/gus.env`, no quotes: `BWS_ACCESS_TOKEN=0.xxxx...`
+   **Check:** `grep -q '^BWS_ACCESS_TOKEN=.\+' config/gus.env && echo set`
 4. Edit `config/config.json`: under `vault_gate` set `"enabled": true` and `"project_id": "<project uuid>"`. (The
    section is named `vault_gate` for historical reasons; it is also what Google and the Bitwarden login backend
    read. Leave `dir` empty.) If the account is on the EU or a self-hosted server, also set `bitwarden.server_url`.
@@ -235,12 +235,12 @@ service (`vault-gate`) that is **not** part of this repo; without it, saving log
    **In production** (in "Testing" the token expires after 7 days; the unverified-app warning is fine).
 2. Run `python3 bin/google_auth.py` (or `--services gmail,drive`). **HUMAN:** they paste the client ID and secret at
    its masked prompts and approve Google's consent screen in the browser that opens.
-3. **Check:** it prints `Saved to Bitwarden. Connected scopes:`. Then ask Argus by text: "what's on my calendar
+3. **Check:** it prints `Saved to Bitwarden. Connected scopes:`. Then ask Gus by text: "what's on my calendar
    today?".
 
 ### 7d. Tailscale (only for phone hand-offs or remote A2A)
 
-Tailscale gives the Mac a private https address that only the person's own devices can reach. Argus uses it so the
+Tailscale gives the Mac a private https address that only the person's own devices can reach. Gus uses it so the
 person can finish a CAPTCHA/2FA the browser hits, from their phone.
 
 1. **HUMAN:** install Tailscale on the Mac and the phone and sign in to the same account.
@@ -253,8 +253,8 @@ person can finish a CAPTCHA/2FA the browser hits, from their phone.
 
 ## 8. Make it yours (optional)
 
-- `CLAUDE.md` is Argus's persona and standing instructions, loaded into every turn. Edit the name and style to
-  suit the person. (It's in the protected set, so Argus itself cannot change it.)
+- `CLAUDE.md` is Gus's persona and standing instructions, loaded into every turn. Edit the name and style to
+  suit the person. (It's in the protected set, so Gus itself cannot change it.)
 - The browser, other agents (A2A) and MCP servers are optional and documented in [README.md](README.md) and
   [docs/](docs/). Don't set them up unless asked.
 
@@ -271,11 +271,11 @@ person can finish a CAPTCHA/2FA the browser hits, from their phone.
 | `bash` tool says bwrap/sandbox unavailable | Linux/WSL: `sudo apt install bubblewrap`. In some containers and hardened hosts unprivileged user namespaces are off; the tool stays disabled rather than running unsandboxed. Everything else works. |
 | `python3 -m venv` fails | Debian/Ubuntu: `sudo apt install python3-venv`, re-run the installer. |
 | Services stop when you log out (Linux) | `sudo loginctl enable-linger $USER`. |
-| WSL: services die when the window closes | WSL2 shuts down when idle. Keep a session alive (see step 0) or run Argus on an always-on machine. |
+| WSL: services die when the window closes | WSL2 shuts down when idle. Keep a session alive (see step 0) or run Gus on an always-on machine. |
 | `vault-gate is turned off` | A Bitwarden-backed feature (Google, a Bitwarden login) was used without step 7b step 4. |
 | `bws failed` / token rejected | Wrong or expired `BWS_ACCESS_TOKEN`, machine account lacks access to the project, or EU/self-hosted `server_url` missing. Run `python3 bin/bws_secrets.py status`. |
 | Browser tools fail | `.venv` is missing `aiohttp`: re-run `./install.sh`. The browser also needs Chrome or Chromium installed (Linux/WSL: `sudo apt install chromium`). |
-| Changed Python code or `argus.env` | Restart the daemon. Config JSON changes need no restart. |
+| Changed Python code or `gus.env` | Restart the daemon. Config JSON changes need no restart. |
 
 ## Uninstall
 
@@ -283,8 +283,8 @@ macOS:
 
 ```
 for s in daemon wabridge a2a; do
-  launchctl bootout gui/$(id -u)/com.argus.$s 2>/dev/null
-  rm -f ~/Library/LaunchAgents/com.argus.$s.plist
+  launchctl bootout gui/$(id -u)/com.gus.$s 2>/dev/null
+  rm -f ~/Library/LaunchAgents/com.gus.$s.plist
 done
 ```
 
@@ -292,8 +292,8 @@ Linux / WSL2:
 
 ```
 for s in daemon wabridge a2a; do
-  systemctl --user disable --now com.argus.$s.service 2>/dev/null
-  rm -f ~/.config/systemd/user/com.argus.$s.service
+  systemctl --user disable --now com.gus.$s.service 2>/dev/null
+  rm -f ~/.config/systemd/user/com.gus.$s.service
 done
 systemctl --user daemon-reload
 ```

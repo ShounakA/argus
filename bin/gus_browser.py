@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Argus browser driver — its own managed Chromium (persistent profile) + a live view you can open
+Gus browser driver — its own managed Chromium (persistent profile) + a live view you can open
 from your phone to solve CAPTCHAs / log in by hand. Run under the project venv (needs aiohttp):
 
-    .venv/bin/python bin/argus_browser.py <command> '<json args>'     -> prints one JSON object
+    .venv/bin/python bin/gus_browser.py <command> '<json args>'     -> prints one JSON object
 
 Commands: status, open, read, click, type, press, login, handoff, stop
 
@@ -50,11 +50,11 @@ CHALLENGE_JS = r"""(() => {
 READ_JS = r"""(() => {
   const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none'; };
-  document.querySelectorAll('[data-argus-i]').forEach(e => e.removeAttribute('data-argus-i'));
+  document.querySelectorAll('[data-gus-i]').forEach(e => e.removeAttribute('data-gus-i'));
   const els = [], sel = 'a[href],button,input,select,textarea,[role=button],[role=link],[role=tab],[onclick]';
   for (const e of document.querySelectorAll(sel)) {
     if (!vis(e) || els.length >= %(max)d) continue;
-    const i = els.length; e.setAttribute('data-argus-i', i);
+    const i = els.length; e.setAttribute('data-gus-i', i);
     const type = (e.getAttribute('type') || '').toLowerCase();
     const label = (e.innerText || e.getAttribute('aria-label') || e.getAttribute('placeholder') || e.getAttribute('title')
                    || e.getAttribute('alt') || e.value || '').toString().trim().replace(/\s+/g, ' ').slice(0, 80);
@@ -72,13 +72,13 @@ class BrowserError(Exception):
 
 def _cfg():
     try:
-        path = os.environ.get("ARGUS_CONFIG")
+        path = os.environ.get("GUS_CONFIG")
         c = (settings.load_file(path) if path else settings.load()).get("browser", {})
     except (OSError, ValueError):
         c = {}
     if not c.get("enabled"):
         raise BrowserError("the browser is turned off (config browser.enabled)")
-    return {"name": c.get("name", "argus"), "cdp_port": int(c.get("cdp_port", 9322)),
+    return {"name": c.get("name", "gus"), "cdp_port": int(c.get("cdp_port", 9322)),
             "server_port": int(c.get("server_port", 9381)), "headless": bool(c.get("headless", True)),
             "allow_local": bool(c.get("allow_local", False)),
             "allowed_domains": [d.lower().lstrip(".") for d in c.get("allowed_domains", [])]}
@@ -181,7 +181,7 @@ class Page:
         return data
 
     async def element_center(self, index):
-        r = await self.js("""(() => { const e = document.querySelector('[data-argus-i="%d"]'); if (!e) return null;
+        r = await self.js("""(() => { const e = document.querySelector('[data-gus-i="%d"]'); if (!e) return null;
           e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect();
           return {x: r.left + r.width / 2, y: r.top + r.height / 2, type: (e.getAttribute('type') || '').toLowerCase(),
                   tag: e.tagName.toLowerCase()}; })()""" % int(index))
@@ -250,7 +250,7 @@ async def cmd_type(cfg, a):
         c = await p.element_center(a.get("index"))
         if c["type"] == "password":
             raise BrowserError("won't type into a password field. Use browser_login (it fills from the vault).")
-        await p.focus_and_clear('document.querySelector(\'[data-argus-i="%d"]\')' % int(a["index"]))
+        await p.focus_and_clear('document.querySelector(\'[data-gus-i="%d"]\')' % int(a["index"]))
         await p.insert(text)
         if a.get("submit"):
             await p.press("Enter")
@@ -268,7 +268,7 @@ async def cmd_press(cfg, a):
 FIND_FIELDS_JS = r"""(() => {
   const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && !e.disabled; };
-  document.querySelectorAll('[data-argus-f]').forEach(e => e.removeAttribute('data-argus-f'));
+  document.querySelectorAll('[data-gus-f]').forEach(e => e.removeAttribute('data-gus-f'));
   const inputs = [...document.querySelectorAll('input')].filter(vis);
   const pw = inputs.find(e => e.type === 'password');
   const userish = e => ['text', 'email', 'tel', ''].includes((e.getAttribute('type') || '').toLowerCase());
@@ -277,8 +277,8 @@ FIND_FIELDS_JS = r"""(() => {
     return (/user|email|login|account|session_key|identifier/.test(s) ? 2 : 0) + (e.type === 'email' ? 1 : 0); };
   const cands = inputs.filter(userish).sort((a, b) => score(b) - score(a));
   const user = cands.length && (score(cands[0]) > 0 || pw) ? cands[0] : null;
-  if (user) user.setAttribute('data-argus-f', 'user');
-  if (pw) pw.setAttribute('data-argus-f', 'pass');
+  if (user) user.setAttribute('data-gus-f', 'user');
+  if (pw) pw.setAttribute('data-gus-f', 'pass');
   return {host: location.hostname, user: !!user, pass: !!pw};
 })()"""
 
@@ -290,7 +290,7 @@ _YES = re.compile(r"^\s*(yes|yeah|yep|yup|ok|okay|sure|y|confirm(ed)?|go ahead|d
 
 def login_authorised():
     """Code-level confirmation: the run must have been triggered by HIS message, and that message must either
-    ask to log in/sign in or be a plain yes (answering Argus's question). A scheduled run, or text injected
+    ask to log in/sign in or be a plain yes (answering Gus's question). A scheduled run, or text injected
     through a web page, can't satisfy this, because the model can't write the turn file."""
     try:
         turn = json.load(open(TURN_PATH))
@@ -308,7 +308,7 @@ def login_authorised():
 
 
 async def cmd_login(cfg, a):
-    import argus_vault
+    import gus_vault
     handle = str(a.get("handle", ""))
     if a.get("user_confirmed") is not True:
         raise BrowserError("ask him first, and only call this after he says yes (set user_confirmed=true)")
@@ -317,11 +317,11 @@ async def cmd_login(cfg, a):
         audit("login_refused", handle=str(a.get("handle", "")), reason=why[:60])
         raise BrowserError(why)
     try:
-        meta = argus_vault.get_item(handle)
+        meta = gus_vault.get_item(handle)
         if not meta.get("agent_use"):
-            raise BrowserError(f"{handle} isn't enabled for Argus")
-        identifier, secret = argus_vault.get_credentials(handle)
-    except argus_vault.VaultError as exc:
+            raise BrowserError(f"{handle} isn't enabled for Gus")
+        identifier, secret = gus_vault.get_credentials(handle)
+    except gus_vault.VaultError as exc:
         raise BrowserError(str(exc))
     site_host = (urlsplit(meta["origin"]).hostname or "").lower()
     async with Page(ensure_browser(cfg)) as p:
@@ -335,13 +335,13 @@ async def cmd_login(cfg, a):
             raise BrowserError("no login fields on this page. Open the sign-in page first.")
         filled = {"username": False, "password": False}
         if found["user"] and identifier:
-            await p.focus_and_clear("document.querySelector('[data-argus-f=\"user\"]')")
+            await p.focus_and_clear("document.querySelector('[data-gus-f=\"user\"]')")
             await p.insert(identifier)
-            filled["username"] = bool(await p.js("(document.querySelector('[data-argus-f=\"user\"]').value||'').length>0"))
+            filled["username"] = bool(await p.js("(document.querySelector('[data-gus-f=\"user\"]').value||'').length>0"))
         if found["pass"]:
-            await p.focus_and_clear("document.querySelector('[data-argus-f=\"pass\"]')")
+            await p.focus_and_clear("document.querySelector('[data-gus-f=\"pass\"]')")
             await p.insert(secret)
-            filled["password"] = bool(await p.js("(document.querySelector('[data-argus-f=\"pass\"]').value||'').length>0"))
+            filled["password"] = bool(await p.js("(document.querySelector('[data-gus-f=\"pass\"]').value||'').length>0"))
         audit("login_filled", handle=handle, host=page_host, filled=filled, submit=bool(a.get("submit")))
         if a.get("submit") and (filled["password"] or filled["username"]):
             await p.press("Enter")
@@ -387,7 +387,7 @@ COMMANDS = {"status": cmd_status, "open": cmd_open, "read": cmd_read, "click": c
 
 def main(argv):
     if len(argv) < 2 or argv[1] not in COMMANDS:
-        print(json.dumps({"ok": False, "error": f"usage: argus_browser.py <{'|'.join(COMMANDS)}> '<json args>'"}))
+        print(json.dumps({"ok": False, "error": f"usage: gus_browser.py <{'|'.join(COMMANDS)}> '<json args>'"}))
         return 2
     try:
         args = json.loads(argv[2]) if len(argv) > 2 else {}

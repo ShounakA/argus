@@ -3,7 +3,7 @@ Access policy: what the model may read and write, in ONE place.
 
 Two lists (project-relative):
   SECRET_PATHS     never readable or writable by the model (tokens, logins, WhatsApp session, browser profile)
-  PROTECTED_PATHS  never writable: secrets plus Argus's own code, config, instructions and state. Self-modification
+  PROTECTED_PATHS  never writable: secrets plus Gus's own code, config, instructions and state. Self-modification
                    would let a prompt-injected message switch off these very rules, so only the owner edits these.
 
 Everything else under the project is readable and writable (data/scratch, docs, ...). Outside the project: nothing,
@@ -22,7 +22,7 @@ import sys
 
 from tool_api import ToolError, abs_, extra_paths, resolve, within
 
-SECRET_PATHS = ["config/argus.env", "whatsapp/auth", "data/vault", "data/browser-viewer"]
+SECRET_PATHS = ["config/gus.env", "whatsapp/auth", "data/vault", "data/browser-viewer"]
 PROTECTED_PATHS = SECRET_PATHS + [
     "bin", "config", "whatsapp", "CLAUDE.md", "install.sh", "browser", ".venv",
     "tools", "skills", "connectors", "tests",                       # code and instructions: owner-reviewed only
@@ -56,7 +56,7 @@ def check_write(p, ctx):
     if not any(within(rp, b) for b in [root] + extra_paths(ctx, "extra_write")):
         raise ToolError("that path is outside the project")
     if any(within(rp, abs_(s, root)) for s in PROTECTED_PATHS):
-        raise ToolError("that path is protected; use the argus tools for tasks, schedule and notes")
+        raise ToolError("that path is protected; use the gus tools for tasks, schedule and notes")
     return rp
 
 
@@ -87,7 +87,7 @@ def bwrap_args(root, extra_read=(), extra_write=()):
     PROTECTED_PATHS read-only on top of it, SECRET_PATHS hidden (a directory becomes an empty tmpfs, a file becomes
     /dev/null). The home directory is not mounted at all except the parents of the project. Mounts later in the
     list win. Caveat: a protected path that does not exist yet cannot be bind-mounted, so it stays creatable;
-    Argus creates its state files at startup, so in practice they all exist."""
+    Gus creates its state files at startup, so in practice they all exist."""
     a = ["bwrap", "--die-with-parent", "--new-session", "--unshare-all",
          "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]
     for d in ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc"):
@@ -114,7 +114,7 @@ def bwrap_args(root, extra_read=(), extra_write=()):
 
 def claude_cli_args(config, root):
     """Claude CLI flags for the tool-gateway mode: a restricted built-in toolset, the
-    Argus MCP server (typed tools), and deny rules for secrets + Argus's own code/config.
+    Gus MCP server (typed tools), and deny rules for secrets + Gus's own code/config.
     Returns None when the gateway is disabled (legacy allowed_tools mode)."""
     gw = config.get("gateway", {})
     if not gw.get("enabled"):
@@ -146,8 +146,8 @@ def claude_cli_args(config, root):
             "credentials": {"envVars": [{"name": n, "mode": "deny"} for n in
                                         ("CLAUDE_CODE_OAUTH_TOKEN", "BWS_ACCESS_TOKEN")]},
         }})]
-    mcp = json.dumps({"mcpServers": {"argus": {
-        "command": sys.executable, "args": [os.path.join(root, "bin", "argus_mcp.py")]}}})
+    mcp = json.dumps({"mcpServers": {"gus": {
+        "command": sys.executable, "args": [os.path.join(root, "bin", "gus_mcp.py")]}}})
     # File tools run OUTSIDE the sandbox, so they get their own deny rules.
     # `//` = absolute path in permission-rule syntax.
     deny = [f"Read(/{root}/{pth}{'/**' if os.path.isdir(os.path.join(root, pth)) else ''})" for pth in SECRET_PATHS]
@@ -155,6 +155,6 @@ def claude_cli_args(config, root):
     deny += list(gw.get("deny", []))
     # Bash is deliberately NOT in --allowedTools: sandboxed commands are auto-approved by the
     # sandbox itself, and an allow rule would also approve an unsandboxed retry.
-    allowed = ",".join(t for t in builtin.split(",") if t != "Bash") + ",mcp__argus"
+    allowed = ",".join(t for t in builtin.split(",") if t != "Bash") + ",mcp__gus"
     return ["--restricted", "--strict-mcp-config", "--mcp-config", mcp, *settings_args,
             "--tools", builtin, "--allowedTools", allowed, "--disallowedTools", *deny]

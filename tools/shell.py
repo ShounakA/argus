@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 
-from argus_common import clip
+from gus_common import clip
 from policy import bwrap_args, seatbelt_profile
 from tool_api import S, ToolError, extra_paths, schema
 
@@ -33,7 +33,7 @@ def bash(args, ctx):
     elif sys.platform.startswith("linux"):
         bwrap = shutil.which("bwrap")
         if not bwrap:
-            raise ToolError("bash is unavailable: bubblewrap (bwrap) isn't installed, and Argus refuses to run "
+            raise ToolError("bash is unavailable: bubblewrap (bwrap) isn't installed, and Gus refuses to run "
                             "commands unsandboxed. Install it (apt install bubblewrap) to enable bash.")
         env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "TMPDIR": "/tmp"}
         argv = [bwrap, *bwrap_args(root, extra_paths(ctx, "extra_read"), extra_paths(ctx, "extra_write"))[1:],

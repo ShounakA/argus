@@ -1,4 +1,4 @@
-"""Work items: jobs Argus is doing for him, with their context, state and history (bin/work_store.py).
+"""Work items: jobs Gus is doing for him, with their context, state and history (bin/work_store.py).
 
 work_list is the compact view and is safe for peers; work_get returns everything about one item (his words, the log)
 and is not offered to other agents."""
@@ -8,7 +8,7 @@ from usage import UsageLog
 from work_store import STATUSES, WorkStore, actor
 
 STATUS = {"type": "string", "enum": list(STATUSES)}
-OWNER = {"type": "string", "description": "argus, user, or peer:<name>"}
+OWNER = {"type": "string", "description": "gus, user, or peer:<name>"}
 NOTE_KINDS = {"type": "string", "enum": ["note", "said", "result"]}
 
 
@@ -80,7 +80,7 @@ TOOLS = {
     "work_get": (work_get, "Everything about one work item: goal, the context it came from, state, result and the "
                  "full log of what happened.", schema({"id": S}, ["id"])),
     "work_add": (work_add, "Track a job. Put what he wants in `goal` and everything you know in `context` (quote him "
-                 "where it matters): later you will have only this, not the conversation. `owner` is argus (you), "
+                 "where it matters): later you will have only this, not the conversation. `owner` is gus (you), "
                  "user (his to do) or peer:<name>. `due` is an ISO datetime with offset.",
                  schema({"title": S, "goal": S, "context": S, "next_step": S, "due": S, "owner": OWNER}, ["title"])),
     "work_update": (work_update, "Change a work item: status (open, waiting, snoozed, done, cancelled), next_step, "

@@ -38,7 +38,7 @@ def raises(fn, *a, **kw):
 
 
 def fresh():
-    p = Paths(tempfile.mkdtemp(prefix="argus-test-"))
+    p = Paths(tempfile.mkdtemp(prefix="gus-test-"))
     os.makedirs(p.data)
     return p
 
@@ -49,7 +49,7 @@ st = WorkStore(p)
 check(st.list() == [] and st.index() == [], "empty store")
 w = st.add("Book flights to Lisbon", by="chat", goal="Under $500, June", context="He said: 'anything after the 10th'",
            due="2026-12-20T09:00:00-05:00")
-check(w["id"] == "w1" and w["status"] == "open" and w["owner"] == "argus" and w["log"][0]["kind"] == "created", "add", w)
+check(w["id"] == "w1" and w["status"] == "open" and w["owner"] == "gus" and w["log"][0]["kind"] == "created", "add", w)
 check(raises(st.add, "") and raises(st.add, "x", status="bogus") and raises(st.add, "x", owner="someone")
       and raises(st.add, "x", due="tomorrow") and raises(st.add, "x" * 300) and raises(st.add, "x", state=[1]),
       "bad input is refused")
@@ -72,7 +72,7 @@ w = st.get("w1")
 check(len(w["log"]) == 100 and w["log_dropped"] > 0 and w["log"][-1]["text"] == "n129", "the log is capped, newest kept, drops counted")
 check(st.finish_if_open("w1", "x") is None, "finish_if_open leaves a closed item alone")
 check(actor("schedule:s2") == "routine s2" and actor("a2a:opencode:1") == "agent opencode"
-      and actor("whatsapp:x") == "chat" and actor("") == "argus", "actor names")
+      and actor("whatsapp:x") == "chat" and actor("") == "gus", "actor names")
 
 # --- migration from tasks.json ---------------------------------------------------------------------------------------
 p = fresh()
@@ -120,7 +120,7 @@ check(WorkStore(p).get(it["id"])["status"] == "cancelled" and WorkStore(p).get(r
 # --- tools: work_* -----------------------------------------------------------------------------------------------------
 p = fresh()
 ctx = Ctx({}, "whatsapp:me", paths=p)
-a = work_tools.work_add({"title": "Find a venue", "goal": "A quiet place for 6", "context": "his words: 'not too loud'", "owner": "argus"}, ctx)
+a = work_tools.work_add({"title": "Find a venue", "goal": "A quiet place for 6", "context": "his words: 'not too loud'", "owner": "gus"}, ctx)
 check(a["id"] == "w1", "work_add", a)
 work_tools.work_update({"id": "w1", "status": "waiting", "next_step": "ask opencode", "state": {"asked": True}}, ctx)
 work_tools.work_note({"id": "w1", "text": "he prefers Yonge St", "kind": "said"}, ctx)

@@ -2,7 +2,7 @@ node_modules/
 whatsapp/auth/
 logs/*.log
 data/wa_inbox.jsonl
-config/argus.env
+config/gus.env
 *.tmp
 data/vault/
 .venv/

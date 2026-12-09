@@ -6,7 +6,7 @@ Routines: schedule_add makes one (a recurring `when`), schedule_update edits, sc
 stop and restart, schedule_run_now fires it on the daemon's next cycle, schedule_cancel retires it."""
 from datetime import timedelta
 
-import argus_common as common
+import gus_common as common
 from tool_api import S, ToolError, next_id, now, schema, text
 from work_store import WorkStore, actor
 
@@ -75,7 +75,7 @@ def remind_me(args, ctx):
     except Exception:
         store.discard(item["id"])  # no orphan item without its reminder
         raise
-    store.update(item["id"], routine=entry["id"], by="argus")
+    store.update(item["id"], routine=entry["id"], by="gus")
     return {"work": item["id"], "schedule": entry["id"], "when": when, "recurring": recurring}
 
 
@@ -102,7 +102,7 @@ def schedule_add(args, ctx):
     except Exception:
         store.discard(item["id"])
         raise
-    store.update(item["id"], routine=entry["id"], by="argus")
+    store.update(item["id"], routine=entry["id"], by="gus")
     return entry
 
 

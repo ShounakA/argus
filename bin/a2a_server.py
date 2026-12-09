@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Argus A2A listener — receives messages from other agents over the A2A protocol (JSON-RPC 2.0 over HTTP).
+Gus A2A listener — receives messages from other agents over the A2A protocol (JSON-RPC 2.0 over HTTP).
 
   GET  /.well-known/agent-card.json   public agent card (nothing sensitive in it)
   POST /                              message/send, tasks/get, tasks/cancel  (Authorization: Bearer <peer token>)
@@ -28,7 +28,7 @@ import settings  # noqa: E402
 
 MAX_BODY = 64 * 1024
 MAX_TEXT = 4000
-HOPS_KEY = "argus.hops"
+HOPS_KEY = "gus.hops"
 
 
 def log(msg):
@@ -54,14 +54,14 @@ def authenticate(header, peers):
 def agent_card(cfg):
     base = (cfg.get("public_url") or f"http://127.0.0.1:{cfg.get('port', 7891)}").rstrip("/")
     return {
-        "protocolVersion": "0.3.0", "name": "Argus", "version": "1.0.0",
+        "protocolVersion": "0.3.0", "name": "Gus", "version": "1.0.0",
         "description": "A personal assistant agent. Answers questions with read-only tools (time, web search, "
                        "notes, task list). It does not take actions for other agents.",
         "url": base + "/", "preferredTransport": "JSONRPC",
         "capabilities": {"streaming": False, "pushNotifications": False, "stateTransitionHistory": False},
         "defaultInputModes": ["text/plain"], "defaultOutputModes": ["text/plain"],
         "securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}, "security": [{"bearer": []}],
-        "skills": [{"id": "assist", "name": "Ask Argus", "tags": ["assistant", "research"],
+        "skills": [{"id": "assist", "name": "Ask Gus", "tags": ["assistant", "research"],
                     "description": "Ask a question or request a lookup; get a text answer."}],
     }
 
@@ -106,7 +106,7 @@ def handle_send(peer, params, cfg, store):
     if len(text) > MAX_TEXT:
         raise RpcError(-32602, f"message too long (max {MAX_TEXT} characters)")
     meta = msg.get("metadata") if isinstance(msg.get("metadata"), dict) else {}
-    hops = meta.get(HOPS_KEY, 0)
+    hops = meta.get(HOPS_KEY, meta.get("argus.hops", 0))   # the old key, still sent by older peers
     hops = hops if isinstance(hops, int) and not isinstance(hops, bool) and hops >= 0 else 0
     if hops > int(cfg.get("max_hops", 3)):
         raise RpcError(-32010, "hop limit reached: this message has been relayed too many times")
@@ -150,7 +150,7 @@ def handle_rpc(peer, body, cfg, store):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "Argus-A2A"
+    server_version = "Gus-A2A"
     timeout = 15  # a stalled client can't hold a thread forever
 
     def log_message(self, fmt, *args):

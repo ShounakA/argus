@@ -1,5 +1,5 @@
 """
-Chat channels: how the owner's messages reach Argus and how Argus answers.
+Chat channels: how the owner's messages reach Gus and how Gus answers.
 
 Each channel (WhatsApp, iMessage) implements the same small interface, so the daemon has ONE pipeline for an incoming
 message instead of a copy per channel (daemon.handle_inbound):
@@ -8,7 +8,7 @@ message instead of a copy per channel (daemon.handle_inbound):
     received(msg, config)             optional "got it" feedback (WhatsApp shows 👀)
     react(msg, emoji, config)         optional result feedback (WhatsApp shows ✅ or ❌)
     send(to, text, config) -> bool    raw send
-    say(to, text, config) -> bool     Argus's own words. WhatsApp prefixes them so the echo isn't read as input.
+    say(to, text, config) -> bool     Gus's own words. WhatsApp prefixes them so the echo isn't read as input.
 
 Everything that touches the outside world is passed in (`urlopen`, `sleep`, `run`), so tests drive a channel with fakes
 and no patching. Only the owner's own messages are ever returned by poll().
@@ -22,8 +22,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 LATE_AFTER_SEC = 120
-WA_PREFIX = "🔷 Argus: "  # every WhatsApp text Argus sends starts with this; poll() skips such texts as echoes
-WA_ECHO_MARKS = ("☤", "🔷")  # other assistants' and Argus's own replies landing in the same self-chat
+WA_PREFIX = "🔷 Gus: "  # every WhatsApp text Gus sends starts with this; poll() skips such texts as echoes
+WA_ECHO_MARKS = ("☤", "🔷")  # other assistants' and Gus's own replies landing in the same self-chat
 DEFAULT_WA_BRIDGE = "http://127.0.0.1:7890"
 SEEN_IDS_KEPT = 300
 
@@ -179,7 +179,7 @@ class WhatsApp(Channel):
         return False
 
     def say(self, to, text, config):
-        """Argus's own words. The prefix is what stops poll() reading the echo (self-chat messages come back as
+        """Gus's own words. The prefix is what stops poll() reading the echo (self-chat messages come back as
         fromMe) as a new message from the owner."""
         return self.send(to, WA_PREFIX + text, config)
 
