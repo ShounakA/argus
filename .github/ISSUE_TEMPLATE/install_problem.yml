@@ -1,0 +1,30 @@
+name: Install problem
+description: Setup with INSTALL.md or install.sh went wrong
+labels: [install]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: OS and version
+      placeholder: macOS 15 / Ubuntu 24.04 / Windows 11 + WSL2 Ubuntu
+    validations:
+      required: true
+  - type: input
+    id: step
+    attributes:
+      label: Which INSTALL.md step were you on?
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error or unexpected output
+      description: Please remove phone numbers, tokens and anything private.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `./install.sh --check`
+      render: text

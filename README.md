@@ -1,5 +1,35 @@
 # Gus — Always-On Personal Assistant
 
+[![tests](https://github.com/ShounakA/gus-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/ShounakA/gus-assistant/actions/workflows/tests.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20WSL2-lightgrey)
+
+**An assistant that lives on your own computer and that you just text.** It reminds you, looks things up, checks your
+mail and calendar, and follows up on its own, without a new app, a server to rent or a subscription. You bring a model
+key (or a local model), and your chats and secrets stay on your machine.
+
+> **You:** remind me to renew my passport, it expires in March
+> **Gus:** Done. I'll nudge you in January and again two weeks before.
+>
+> **You:** what's on my calendar tomorrow, and anything in my inbox I should answer first?
+> **Gus:** Dentist at 9, standup at 11. Two mails need a reply: your landlord and the airline.
+
+**Why Gus**
+- **Text-first.** WhatsApp (also "Message yourself") or iMessage. No app to open.
+- **Proactive.** Dates it finds become check-ins; recurring asks become routines; work items keep context between chats.
+- **Private by design.** Runs locally. Secrets go through a vault (Keychain, Bitwarden or a locked file) and never reach
+  the model. The shell is sandboxed, and only your numbers get a reply.
+- **Hackable.** Tools are single Python files, connectors are JSON, skills are Markdown. MCP servers and the A2A
+  protocol are supported. The test suite runs with no keys.
+- **Your model.** Any model on OpenRouter, a local OpenAI-compatible server, or Claude Code.
+
+**Get started in about 15 minutes:** open any coding agent (Claude Code, OpenCode, ...) in an empty folder and say
+*"clone https://github.com/ShounakA/gus-assistant and follow INSTALL.md"*. You need an
+[OpenRouter key](https://openrouter.ai/keys) and WhatsApp. Gus is early and rough in places, so please
+[open an issue](../../issues/new/choose) when something breaks. See [CONTRIBUTING.md](CONTRIBUTING.md) if you'd like to help.
+
+## What is it?
+
 A standalone assistant you talk to over WhatsApp and/or iMessage. Every text from you becomes one turn: a model
 reads it, uses tools (web search and fetch, a sandboxed shell, files, work items and reminders, Gmail/Calendar/Drive, a
 browser, saved logins, other agents) and texts the answer back. It also follows up on its own, on a schedule it
@@ -198,6 +228,12 @@ purpose when you change a tool.
 - **Read a config value:** add the key to `settings.KNOWN` (the daemon logs keys it doesn't know) and read it through
   `ctx.section(name)` in a tool, or `settings.load()` elsewhere.
 - **Change protected paths:** edit `bin/policy.py` only; `tests/test_policy.py` checks the three enforcement paths.
+
+## Contributing
+
+Contributions are welcome: tools, connectors, skills, channels, secrets backends, docs, and install reports from
+platforms we haven't tested (real WSL2 especially). Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security
+issues privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 

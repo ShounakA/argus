@@ -1,0 +1,32 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: input
+    id: platform
+    attributes:
+      label: OS and version
+      placeholder: macOS 15 / Ubuntu 24.04 / Windows 11 + WSL2 Ubuntu
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Model setup
+      options: [OpenRouter (default), Local model (Ollama/LM Studio), claude -p]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From `logs/daemon.log` or `logs/wabridge.out.log`. Remove phone numbers, tokens and anything private first.
+      render: text

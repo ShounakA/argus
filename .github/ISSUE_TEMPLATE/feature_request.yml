@@ -1,0 +1,21 @@
+name: Feature or tool idea
+description: Suggest a tool, connector, channel, skill or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like Gus to do?
+      description: Describe it as a text you'd send ("remind me when my package ships").
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter to you?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I'd like to build this myself
