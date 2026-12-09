@@ -74,7 +74,7 @@ WSL is running (a Windows Task Scheduler entry running `wsl -d Ubuntu sleep infi
 Get the code, then run the preflight (it changes nothing):
 
 ```
-git clone <repo-url> gus && cd gus
+git clone https://github.com/ShounakA/gus-assistant.git gus && cd gus
 ./install.sh --check
 ```
 
