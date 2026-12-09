@@ -1,0 +1,22 @@
+node_modules/
+whatsapp/auth/
+logs/*.log
+data/wa_inbox.jsonl
+config/argus.env
+*.tmp
+data/vault/
+.venv/
+data/browser-viewer/
+
+# runtime state and personal data (sessions, notes, tasks, schedule, queue, QR)
+data/
+# real config holds phone numbers, ids and peer token hashes; config/config.example.json is the tracked template
+config/config.json
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# local-only integrations (not part of the public repo)
+tools/mailbox.py
+tests/test_mailbox.py

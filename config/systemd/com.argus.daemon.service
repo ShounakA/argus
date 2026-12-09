@@ -1,0 +1,16 @@
+[Unit]
+Description=Argus daemon (reads texts, runs the model)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/env python3 __ROOT__/bin/daemon.py
+WorkingDirectory=__ROOT__
+Restart=always
+RestartSec=5
+Environment=PATH=__NODE_DIR__:__HOME__/.local/bin:/usr/local/bin:/usr/bin:/bin
+StandardOutput=append:__ROOT__/logs/daemon.out.log
+StandardError=append:__ROOT__/logs/daemon.err.log
+
+[Install]
+WantedBy=default.target

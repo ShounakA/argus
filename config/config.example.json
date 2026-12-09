@@ -1,0 +1,127 @@
+{
+  "poll_interval_sec": 15,
+  "max_turns": 10,
+  "model": "sonnet",
+  "harness": "custom",
+  "openrouter": {
+    "models": {
+      "main": "anthropic/claude-haiku-5.5",
+      "fast": "typesafe/jev-router",
+      "decide": "cloudflare/clef-flash"
+    },
+    "cache": true,
+    "cache_ttl": "5m",
+    "triage": false,
+    "triage_min_confidence": 0.8,
+    "max_tokens": 8192,
+    "fast_tools": [
+      "current_time",
+      "note_read",
+      "note_append",
+      "remind_me",
+      "work_list",
+      "schedule_list"
+    ]
+  },
+  "context": {
+    "context_tokens": 200000,
+    "compact_at": 0.7,
+    "keep_messages": 12,
+    "pinned_fraction": 0.25,
+    "pinned_log_lines": 4,
+    "summary_tokens": 3000,
+    "item_thread_tokens": 2000
+  },
+  "allowed_tools": "Read,Write,Edit,Bash,WebSearch,WebFetch",
+  "auto_compact": {
+    "enabled": true,
+    "threshold_pct": 70
+  },
+  "bitwarden": {
+    "enabled": false,
+    "project_id": "",
+    "server_url": "",
+    "cache_ttl_seconds": 300,
+    "override_existing": true,
+    "only": []
+  },
+  "owner": {
+    "imessage_handles": [
+      "+15555550100"
+    ],
+    "whatsapp_jids": [
+      "15555550100@s.whatsapp.net"
+    ]
+  },
+  "channels": {
+    "imessage": false,
+    "whatsapp": true
+  },
+  "wa_bridge_url": "http://127.0.0.1:7890",
+  "gateway": {
+    "enabled": true,
+    "bash": true,
+    "builtin_tools": "Read,Write,Edit,WebSearch,WebFetch",
+    "deny": [],
+    "sandbox": {
+      "allowed_domains": [
+        "wttr.in",
+        "ipinfo.io"
+      ],
+      "extra_read": [],
+      "extra_write": []
+    }
+  },
+  "vault_gate": {
+    "enabled": false,
+    "dir": "",
+    "bws_bin": "bws",
+    "env_file": "config/argus.env",
+    "project_id": ""
+  },
+  "browser": {
+    "enabled": true,
+    "name": "argus",
+    "cdp_port": 9322,
+    "server_port": 9381,
+    "headless": true,
+    "allow_local": false,
+    "allowed_domains": []
+  },
+  "mcp": {
+    "startup_wait_sec": 10,
+    "call_timeout_sec": 60,
+    "servers": {}
+  },
+  "a2a": {
+    "enabled": true,
+    "port": 7891,
+    "public_url": "",
+    "peers": {},
+    "notify_owner": true,
+    "rate_per_min": 10,
+    "max_pending": 10,
+    "max_hops": 3,
+    "blocking_wait_sec": 25,
+    "untrusted_tools": [
+      "current_time",
+      "note_read",
+      "work_list",
+      "schedule_list",
+      "web_search",
+      "web_fetch"
+    ],
+    "trusted_tools": [
+      "current_time",
+      "note_read",
+      "work_list",
+      "schedule_list",
+      "web_search",
+      "web_fetch",
+      "memory_search",
+      "work_get",
+      "work_add",
+      "work_note"
+    ]
+  }
+}
