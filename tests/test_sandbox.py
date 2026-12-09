@@ -49,11 +49,11 @@ def sandbox_available():
 
 
 made = []
-for rel in ("data/tasks.json",):   # a protected file that doesn't exist yet can't be bind-mounted on Linux
-    full = os.path.join(ROOT, rel)
+for rel in ("data/tasks.json", "config/gus.env", "data/browser-viewer/token"):   # protected files that don't exist yet (fresh clone, CI) can't be
+    full = os.path.join(ROOT, rel)                   # bind-mounted on Linux, and macOS says "No such file", not "denied"
     if not os.path.exists(full):
         os.makedirs(os.path.dirname(full), exist_ok=True)
-        open(full, "w").write("{}")
+        open(full, "w").write("{}" if rel.endswith(".json") else "OPENROUTER_API_KEY=sk-test-not-real\n")
         made.append(full)
 before = {rel: digest(rel) for rel in ("CLAUDE.md", "data/tasks.json", "bin/daemon.py")}
 if not sandbox_available():
